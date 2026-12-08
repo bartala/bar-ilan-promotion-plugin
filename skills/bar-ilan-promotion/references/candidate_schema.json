@@ -1,0 +1,221 @@
+{
+  "$comment": "Structured candidate dossier JSON passed to generate_english_cv.py and generate_proposal_form.py",
+  "meta": {
+    "procedure_type": "promotion | promotion_and_tenure | new_appointment | tenure_only",
+    "track": "regular | parallel_teaching",
+    "date_hebrew": "08/12/2026",
+    "date_english": "December 2026",
+    "faculty_en": "SOCIAL SCIENCES",
+    "faculty_he": "מדעי החברה",
+    "department_en": "Department Name",
+    "department_he": "שם המחלקה",
+    "proposed_rank_he": "פרופסור חבר",
+    "proposed_rank_en": "Associate Professor",
+    "current_title_prefix": "DR.",
+    "work_percentage": "100%",
+    "academic_year": "תשפ\"ז (2026-2027)",
+    "has_tenure": true,
+    "tenure_since": "10/2021",
+    "last_promotion_year": 2021,
+    "is_associate_prof_or_above": true
+  },
+  "personal": {
+    "name_he": "שם מלא בעברית",
+    "name_en": "Full Name in English",
+    "address_en": "Street, City, Postal Code, Israel",
+    "tel": "+972-50-0000000",
+    "email": "name@biu.ac.il",
+    "id_number": "123456789",
+    "place_of_birth_en": "Tel Aviv, Israel",
+    "place_of_birth_he": "תל אביב, ישראל",
+    "date_of_birth": "01/01/1980",
+    "aliyah_date": "",
+    "marital_status_en": "Married + 3",
+    "google_scholar_url": "https://scholar.google.com/citations?user=...",
+    "has_relative_at_biu": false,
+    "relative_details": {
+      "name": "",
+      "relationship": "",
+      "unit": "",
+      "employment_type": "admin | academic | research_grant | association | volunteer"
+    }
+  },
+  "education": {
+    "degrees": [
+      {
+        "year": "2002-2005",
+        "degree_en": "B.A.",
+        "degree_he": "תואר ראשון",
+        "institution_en": "Bar-Ilan University",
+        "institution_he": "אוניברסיטת בר-אילן",
+        "department_he": "פסיכולוגיה",
+        "year_awarded": "2005"
+      }
+    ],
+    "ma_thesis_en": "",
+    "ma_thesis_he": "",
+    "ma_supervisor_en": "",
+    "ma_supervisor_he": "",
+    "phd_thesis_en": "",
+    "phd_thesis_he": "",
+    "phd_supervisor_en": "",
+    "phd_supervisor_he": "",
+    "postdoc": {
+      "exists": false,
+      "institution_en": "",
+      "institution_he": "",
+      "department_en": "",
+      "department_he": "",
+      "years": "",
+      "topic_he": "",
+      "supervisor_en": "",
+      "supervisor_he": ""
+    }
+  },
+  "appointments": {
+    "academic_en": [
+      {
+        "year": "2016-2021",
+        "appointment": "Lecturer, Department of ...",
+        "work_percentage": "100%"
+      }
+    ],
+    "previous_biu_ranks_he": [
+      {
+        "rank": "מרצה",
+        "work_percentage": "100%",
+        "date_received": "10/2016"
+      }
+    ],
+    "current_academic_position_he": "מרצה בכיר, 100% משרה, 8 שעות הוראה שבועיות",
+    "other_positions_he": []
+  },
+  "supervision": {
+    "ma_past": [
+      {
+        "student_en": "Student Name",
+        "student_he": "שם התלמיד",
+        "topic_en": "Thesis Topic",
+        "year": "2022",
+        "co_supervisor_en": "",
+        "co_supervisor_he": ""
+      }
+    ],
+    "ma_current": [
+      {
+        "student_en": "Student Name",
+        "student_he": "שם התלמיד",
+        "topic_en": "Thesis Topic",
+        "expected_year": "2027",
+        "co_supervisor_en": "",
+        "co_supervisor_he": ""
+      }
+    ],
+    "phd_past": [],
+    "phd_current": [],
+    "student_solo_publications_he": [
+      "Publications derived from supervised MA/PhD theses WITHOUT the candidate as co-author"
+    ],
+    "student_awards_he": []
+  },
+  "awards_honors": {
+    "en": [
+      "2023 - Rector's Prize for Outstanding Teaching, Bar-Ilan University"
+    ],
+    "he": [
+      "פרס הרקטור להצטיינות בהוראה, אוניברסיטת בר-אילן (2023)"
+    ]
+  },
+  "grants": {
+    "awarded": [
+      {
+        "year": "2022-2026",
+        "foundation_en": "ISF - Grant Title (with Prof. X – PI: Dr. Candidate)",
+        "foundation_he": "הקרן הלאומית למדע (ISF)",
+        "submission_year": "2022",
+        "amount": "$ 150,000",
+        "role": "PI",
+        "grade": ""
+      }
+    ],
+    "unfunded": [
+      {
+        "foundation_he": "ERC Starting Grant",
+        "submission_year": "2023",
+        "amount": "€ 1,500,000",
+        "role": "PI"
+      }
+    ]
+  },
+  "courses_taught_en": {
+    "ba": ["Introduction to ..."],
+    "ma": ["Advanced Seminar in ..."],
+    "phd": ["Doctoral Colloquium"]
+  },
+  "research_interests": {
+    "en": ["Interest 1", "Interest 2"],
+    "he": ["תחום 1", "תחום 2"]
+  },
+  "organized_conferences": {
+    "en": ["2024 - Chair, Annual Conference on ..."],
+    "he": ["יו\"ר הכנס השנתי בנושא ... (2024)"]
+  },
+  "professional_functions": {
+    "en": ["Associate Editor, Journal of ..."],
+    "he": ["עורך משנה בכתב העת ..."]
+  },
+  "additional_information": {
+    "en": ["Reviewer for ISF, BSF; Ad-hoc reviewer for Journal A, Journal B."],
+    "he": ["שופט מענקי מחקר עבור ISF; שופט מאמרים עבור כתבי העת ..."]
+  },
+  "publications": {
+    "until_last_promotion": {
+      "books_author": [],
+      "books_editor": [],
+      "chapters": [],
+      "book_reviews_long": [],
+      "articles": [
+        {
+          "citation": "A. Candidate (2019). Article Title. Journal Name, 12(3), pp. 45-62.",
+          "url": "https://doi.org/10.xxxx/yyyy",
+          "authorship_role": "sole | first_or_senior | equal | other",
+          "is_translation": false,
+          "manuscript_pages": ""
+        }
+      ],
+      "book_reviews_short": []
+    },
+    "since_last_promotion": {
+      "books_author": [],
+      "books_author_accepted": [],
+      "books_editor": [],
+      "books_editor_accepted": [],
+      "chapters": [],
+      "chapters_accepted": [],
+      "book_reviews_long": [],
+      "articles": [],
+      "articles_accepted": [],
+      "book_reviews_short": [],
+      "revised_and_resubmitted": [],
+      "submitted": []
+    },
+    "non_refereed": [],
+    "conferences": [
+      {
+        "citation": "A. Candidate (2023). Talk Title. International Conference, London, UK.",
+        "category": "international | lecture | poster_other",
+        "location": "israel | abroad"
+      }
+    ]
+  },
+  "academic_profile_en": {
+    "paragraphs": [
+      "First-person overview of research work to date and key contributions..."
+    ],
+    "future_plans_paragraph": "Looking ahead, my future research program will focus on..."
+  },
+  "academic_profile_he": {
+    "paragraphs": [],
+    "future_plans_paragraph": ""
+  }
+}

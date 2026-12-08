@@ -1,0 +1,11 @@
+{
+  "name": "bar-ilan-promotion",
+  "displayName": "Bar-Ilan Academic Promotion Dossier",
+  "version": "1.0.0",
+  "description": "Converts an academic CV into official Bar-Ilan University promotion, tenure, and appointment Word (.docx) forms: the Hebrew Proposal Form (טופס הצעה + טופס ריכוז הישגים) and the English Curriculum Vitae for referees.",
+  "suggestedPrompts": [
+    "עצב לי את קורות החיים המצורפים לפי הפורמט של אוניברסיטת בר-אילן והכן גם טופס הצעה לקידום",
+    "הכן עבורי קובץ קורות חיים באנגלית לוועדה המקצועית ולממליצים מתוך קובץ קורות החיים שלי",
+    "בדוק מה חסר בקורות החיים שלי כדי למלא את טופס ההצעה וטופס ריכוז ההישגים האקדמיים של בר-אילן"
+  ]
+}

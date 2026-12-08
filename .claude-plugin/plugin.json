@@ -1,0 +1,6 @@
+{
+  "name": "bar-ilan-promotion",
+  "version": "1.0.0",
+  "description": "Bar-Ilan University academic promotion, tenure, and new-appointment dossier generator (Hebrew Proposal Form + English CV in .docx).",
+  "skills": "./skills/"
+}

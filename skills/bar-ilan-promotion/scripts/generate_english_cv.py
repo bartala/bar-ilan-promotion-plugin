@@ -1,0 +1,558 @@
+#!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = [
+#   "python-docx>=1.1.0",
+# ]
+# ///
+"""
+Generate Bar-Ilan University formatted English Curriculum Vitae (.docx)
+from a structured candidate JSON file.
+
+Usage:
+    uv run generate_english_cv.py candidate_data.json output_english_cv.docx
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+from docx import Document
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
+from docx.oxml import OxmlElement, parse_xml
+from docx.oxml.ns import nsdecls, qn
+from docx.shared import Cm, Pt, RGBColor
+
+
+FONT_NAME = "Times New Roman"
+
+
+def set_cell_padding(cell, top=80, bottom=80, left=120, right=120):
+    tcPr = cell._tc.get_or_add_tcPr()
+    tcMar = OxmlElement("w:tcMar")
+    for side, val in (("top", top), ("bottom", bottom), ("left", left), ("right", right)):
+        node = OxmlElement(f"w:{side}")
+        node.set(qn("w:w"), str(val))
+        node.set(qn("w:type"), "dxa")
+        tcMar.append(node)
+    tcPr.append(tcMar)
+
+
+def set_table_borders(table, color="000000", sz="4"):
+    tblPr = table._tbl.tblPr
+    borders = parse_xml(
+        f'<w:tblBorders {nsdecls("w")}>'
+        f'  <w:top w:val="single" w:sz="{sz}" w:space="0" w:color="{color}"/>'
+        f'  <w:left w:val="single" w:sz="{sz}" w:space="0" w:color="{color}"/>'
+        f'  <w:bottom w:val="single" w:sz="{sz}" w:space="0" w:color="{color}"/>'
+        f'  <w:right w:val="single" w:sz="{sz}" w:space="0" w:color="{color}"/>'
+        f'  <w:insideH w:val="single" w:sz="{sz}" w:space="0" w:color="{color}"/>'
+        f'  <w:insideV w:val="single" w:sz="{sz}" w:space="0" w:color="{color}"/>'
+        f"</w:tblBorders>"
+    )
+    tblPr.append(borders)
+
+
+def add_page_number_field(paragraph):
+    run = paragraph.add_run()
+    run.font.name = FONT_NAME
+    run.font.size = Pt(11)
+    fldChar1 = OxmlElement("w:fldChar")
+    fldChar1.set(qn("w:fldCharType"), "begin")
+    instrText = OxmlElement("w:instrText")
+    instrText.set(qn("xml:space"), "preserve")
+    instrText.text = "PAGE"
+    fldChar2 = OxmlElement("w:fldChar")
+    fldChar2.set(qn("w:fldCharType"), "separate")
+    fldChar3 = OxmlElement("w:fldChar")
+    fldChar3.set(qn("w:fldCharType"), "end")
+    run._r.append(fldChar1)
+    run._r.append(instrText)
+    run._r.append(fldChar2)
+    run._r.append(fldChar3)
+
+
+def configure_header(header, left_text: str, right_text: str):
+    p = header.paragraphs[0]
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.tab_stops.add_tab_stop(Cm(16.0), WD_TAB_ALIGNMENT.RIGHT)
+    r_left = p.add_run(left_text)
+    r_left.bold = True
+    r_left.italic = True
+    r_left.font.name = FONT_NAME
+    r_left.font.size = Pt(11)
+
+    p.add_run("\t")
+
+    r_right = p.add_run(right_text)
+    r_right.bold = True
+    r_right.font.name = FONT_NAME
+    r_right.font.size = Pt(11)
+
+
+def add_section_heading(doc: Document, title: str, centered: bool = False, space_before: int = 12):
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER if centered else WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.space_before = Pt(space_before)
+    p.paragraph_format.space_after = Pt(4)
+    p.paragraph_format.keep_with_next = True
+    run = p.add_run(title)
+    run.bold = True
+    run.underline = True
+    run.font.name = FONT_NAME
+    run.font.size = Pt(12)
+    return p
+
+
+def add_subheading(doc: Document, title: str, underline: bool = True, bold: bool = True, space_before: int = 6):
+    p = doc.add_paragraph()
+    p.paragraph_format.space_before = Pt(space_before)
+    p.paragraph_format.space_after = Pt(3)
+    p.paragraph_format.keep_with_next = True
+    run = p.add_run(title)
+    run.bold = bold
+    run.underline = underline
+    run.font.name = FONT_NAME
+    run.font.size = Pt(11)
+    return p
+
+
+def add_body(doc: Document, text: str, space_after: int = 4, italic: bool = False, bold: bool = False):
+    p = doc.add_paragraph()
+    p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.space_after = Pt(space_after)
+    run = p.add_run(text)
+    run.font.name = FONT_NAME
+    run.font.size = Pt(11)
+    run.italic = italic
+    run.bold = bold
+    return p
+
+
+def fill_cell(cell, text: str, bold: bool = False, underline: bool = False, align=WD_ALIGN_PARAGRAPH.LEFT, size: int = 11):
+    cell.text = ""
+    p = cell.paragraphs[0]
+    p.alignment = align
+    p.paragraph_format.space_before = Pt(1)
+    p.paragraph_format.space_after = Pt(1)
+    run = p.add_run(text)
+    run.bold = bold
+    run.underline = underline
+    run.font.name = FONT_NAME
+    run.font.size = Pt(size)
+    set_cell_padding(cell)
+
+
+def format_citation_text(item: Any) -> str:
+    if isinstance(item, str):
+        return item
+    return str(item.get("citation", "")).strip()
+
+
+def add_pub_category(
+    doc: Document,
+    title: str,
+    items: list[Any],
+    accepted_items: list[Any] | None = None,
+    starred: bool = False,
+):
+    accepted_items = accepted_items or []
+    if not items and not accepted_items:
+        return
+
+    heading = f"{title} *" if (starred and accepted_items) else title
+    add_subheading(doc, heading, underline=True, bold=True, space_before=8)
+
+    counter = 1
+    for item in items:
+        cit = format_citation_text(item)
+        if not cit:
+            continue
+        p = doc.add_paragraph()
+        p.paragraph_format.left_indent = Cm(0.75)
+        p.paragraph_format.first_line_indent = Cm(-0.75)
+        p.paragraph_format.space_before = Pt(1)
+        p.paragraph_format.space_after = Pt(3)
+        r = p.add_run(f"{counter}. {cit}")
+        r.font.name = FONT_NAME
+        r.font.size = Pt(11)
+        counter += 1
+
+    if accepted_items:
+        add_subheading(doc, "*ACCEPTED FOR PUBLICATION", underline=True, bold=True, space_before=4)
+        for item in accepted_items:
+            cit = format_citation_text(item)
+            if not cit:
+                continue
+            p = doc.add_paragraph()
+            p.paragraph_format.left_indent = Cm(0.75)
+            p.paragraph_format.first_line_indent = Cm(-0.75)
+            p.paragraph_format.space_before = Pt(1)
+            p.paragraph_format.space_after = Pt(3)
+            r = p.add_run(f"{counter}. {cit}")
+            r.font.name = FONT_NAME
+            r.font.size = Pt(11)
+            counter += 1
+
+
+def build_english_cv(data: dict[str, Any], output_path: Path):
+    doc = Document()
+
+    # Page setup: A4
+    section = doc.sections[0]
+    section.page_width = Cm(21.0)
+    section.page_height = Cm(29.7)
+    section.top_margin = Cm(2.2)
+    section.bottom_margin = Cm(2.2)
+    section.left_margin = Cm(2.5)
+    section.right_margin = Cm(2.5)
+    section.different_first_page_header_footer = True
+
+    meta = data.get("meta", {})
+    personal = data.get("personal", {})
+
+    title_prefix = meta.get("current_title_prefix", "DR.").strip()
+    name_en = personal.get("name_en", "").strip()
+    date_en = meta.get("date_english", "").strip()
+    header_left = f"{title_prefix} {name_en} (Ph.D.)" if name_en else f"{title_prefix} (Ph.D.)"
+
+    configure_header(section.first_page_header, header_left, date_en)
+    configure_header(section.header, header_left, date_en)
+
+    # Page number in footer starting page 2
+    footer_p = section.footer.paragraphs[0]
+    footer_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    add_page_number_field(footer_p)
+
+    # Normal style default
+    normal_style = doc.styles["Normal"]
+    normal_style.font.name = FONT_NAME
+    normal_style.font.size = Pt(11)
+
+    # --- Page 1 Title Block ---
+    p_univ = doc.add_paragraph()
+    p_univ.paragraph_format.space_before = Pt(0)
+    p_univ.paragraph_format.space_after = Pt(4)
+    p_univ.paragraph_format.tab_stops.add_tab_stop(Cm(16.0), WD_TAB_ALIGNMENT.RIGHT)
+    r1 = p_univ.add_run("BAR-ILAN UNIVERSITY")
+    r1.bold = True
+    r1.font.name = FONT_NAME
+    r1.font.size = Pt(12)
+    p_univ.add_run("\t")
+    faculty_en = meta.get("faculty_en", "SOCIAL SCIENCES").upper()
+    r2 = p_univ.add_run(f"FACULTY OF {faculty_en}")
+    r2.bold = True
+    r2.font.name = FONT_NAME
+    r2.font.size = Pt(12)
+
+    dept_en = meta.get("department_en", "")
+    for line in (
+        f"DEPARTMENT OF – {dept_en}",
+        "CURRICULUM VITAE",
+        f"Name: {name_en}",
+    ):
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_before = Pt(2)
+        p.paragraph_format.space_after = Pt(4)
+        r = p.add_run(line)
+        r.bold = True
+        r.font.name = FONT_NAME
+        r.font.size = Pt(12)
+
+    # --- PERSONAL DATA ---
+    add_section_heading(doc, "PERSONAL DATA", space_before=6)
+    pd_rows = [
+        ("Address:", personal.get("address_en", "")),
+        ("Tel:", personal.get("tel", "")),
+        ("E-mail:", personal.get("email", "")),
+        ("I.D :", personal.get("id_number", "")),
+        ("Place of Birth:", personal.get("place_of_birth_en", "")),
+        ("Date of Birth:", personal.get("date_of_birth", "")),
+        ("Marital Status:", personal.get("marital_status_en", "")),
+    ]
+    tbl_pd = doc.add_table(rows=len(pd_rows), cols=2)
+    tbl_pd.alignment = WD_TABLE_ALIGNMENT.CENTER
+    set_table_borders(tbl_pd)
+    for idx, (label, val) in enumerate(pd_rows):
+        tbl_pd.rows[idx].cells[0].width = Cm(4.2)
+        tbl_pd.rows[idx].cells[1].width = Cm(11.8)
+        fill_cell(tbl_pd.rows[idx].cells[0], label, bold=True)
+        fill_cell(tbl_pd.rows[idx].cells[1], str(val or ""))
+
+    # --- EDUCATION ---
+    add_section_heading(doc, "EDUCATION", space_before=12)
+    edu = data.get("education", {})
+    degrees = edu.get("degrees", [])
+    postdoc = edu.get("postdoc", {})
+    has_postdoc = bool(postdoc and postdoc.get("exists"))
+
+    total_edu_rows = 1 + max(len(degrees), 1) + 2 + (1 if has_postdoc else 0)
+    tbl_edu = doc.add_table(rows=total_edu_rows, cols=3)
+    tbl_edu.alignment = WD_TABLE_ALIGNMENT.CENTER
+    set_table_borders(tbl_edu)
+
+    headers = ("Year", "Degree", "Institution")
+    col_widths = (Cm(3.2), Cm(4.0), Cm(8.8))
+    for c_idx, h in enumerate(headers):
+        tbl_edu.rows[0].cells[c_idx].width = col_widths[c_idx]
+        fill_cell(tbl_edu.rows[0].cells[c_idx], h, bold=True)
+
+    r_idx = 1
+    for deg in degrees:
+        for c_idx, key in enumerate(("year", "degree_en", "institution_en")):
+            tbl_edu.rows[r_idx].cells[c_idx].width = col_widths[c_idx]
+            fill_cell(tbl_edu.rows[r_idx].cells[c_idx], str(deg.get(key, "")))
+        r_idx += 1
+    if not degrees:
+        r_idx += 1
+
+    # THESIS row
+    row_th = tbl_edu.rows[r_idx]
+    row_th.cells[0].width = col_widths[0]
+    fill_cell(row_th.cells[0], "THESIS:", bold=True, underline=True)
+    merged_th = row_th.cells[1].merge(row_th.cells[2])
+    fill_cell(merged_th, edu.get("phd_thesis_en", ""))
+    r_idx += 1
+
+    # SUPERVISOR row
+    row_sup = tbl_edu.rows[r_idx]
+    row_sup.cells[0].width = col_widths[0]
+    fill_cell(row_sup.cells[0], "SUPERVISOR:", bold=True, underline=True)
+    merged_sup = row_sup.cells[1].merge(row_sup.cells[2])
+    fill_cell(merged_sup, edu.get("phd_supervisor_en", ""))
+    r_idx += 1
+
+    # Optional Post-Doctoral row (deleted if none!)
+    if has_postdoc:
+        row_pd = tbl_edu.rows[r_idx]
+        row_pd.cells[0].width = col_widths[0]
+        fill_cell(row_pd.cells[0], "Post-Doctoral:", bold=True)
+        merged_pd = row_pd.cells[1].merge(row_pd.cells[2])
+        pd_parts = [
+            p for p in (
+                postdoc.get("years", ""),
+                postdoc.get("institution_en", ""),
+                postdoc.get("department_en", ""),
+                f"Host/Supervisor: {postdoc.get('supervisor_en')}" if postdoc.get("supervisor_en") else "",
+            )
+            if p
+        ]
+        fill_cell(merged_pd, ", ".join(pd_parts))
+
+    # --- ACADEMIC AFFILIATIONS/APPOINTMENTS ---
+    add_section_heading(doc, "ACADEMIC AFFILIATIONS/APPOINTMENTS", space_before=12)
+    appts = data.get("appointments", {}).get("academic_en", [])
+    tbl_app = doc.add_table(rows=1 + max(len(appts), 1), cols=3)
+    tbl_app.alignment = WD_TABLE_ALIGNMENT.CENTER
+    set_table_borders(tbl_app)
+    app_widths = (Cm(3.2), Cm(9.3), Cm(3.5))
+    for c_idx, h in enumerate(("Year", "Appointment", "(Work Percentage)")):
+        tbl_app.rows[0].cells[c_idx].width = app_widths[c_idx]
+        fill_cell(tbl_app.rows[0].cells[c_idx], h, bold=True)
+    for idx, app in enumerate(appts, start=1):
+        vals = (app.get("year", ""), app.get("appointment", ""), app.get("work_percentage", ""))
+        for c_idx, val in enumerate(vals):
+            tbl_app.rows[idx].cells[c_idx].width = app_widths[c_idx]
+            fill_cell(tbl_app.rows[idx].cells[c_idx], str(val))
+
+    # --- SUPERVISION OF GRADUATE STUDENTS ---
+    add_section_heading(doc, "SUPERVISION OF GRADUATE STUDENTS", space_before=12)
+    sup = data.get("supervision", {})
+
+    def render_student_group(group_title: str, past: list[dict], current: list[dict]):
+        add_subheading(doc, group_title, underline=True, bold=True, space_before=6)
+        add_subheading(doc, "In the past:", underline=True, bold=False, space_before=3)
+        if past:
+            t = doc.add_table(rows=1 + len(past), cols=4)
+            t.alignment = WD_TABLE_ALIGNMENT.CENTER
+            set_table_borders(t)
+            ws = (Cm(3.8), Cm(6.7), Cm(2.0), Cm(3.5))
+            for ci, h in enumerate(("Student Name", "Thesis / Dissertation Topic", "Year", "Co-Supervisor")):
+                t.rows[0].cells[ci].width = ws[ci]
+                fill_cell(t.rows[0].cells[ci], h, bold=True, size=10)
+            for ri, st in enumerate(past, start=1):
+                vals = (
+                    st.get("student_en", ""),
+                    st.get("topic_en", ""),
+                    str(st.get("year", "")),
+                    st.get("co_supervisor_en", "") or "—",
+                )
+                for ci, val in enumerate(vals):
+                    t.rows[ri].cells[ci].width = ws[ci]
+                    fill_cell(t.rows[ri].cells[ci], val, size=10)
+        else:
+            add_body(doc, "None.", italic=True)
+
+        add_subheading(doc, "Being supervised today:", underline=True, bold=False, space_before=4)
+        if current:
+            t = doc.add_table(rows=1 + len(current), cols=3)
+            t.alignment = WD_TABLE_ALIGNMENT.CENTER
+            set_table_borders(t)
+            ws = (Cm(4.2), Cm(8.3), Cm(3.5))
+            for ci, h in enumerate(("Student Name", "Thesis / Dissertation Topic", "Co-Supervisor")):
+                t.rows[0].cells[ci].width = ws[ci]
+                fill_cell(t.rows[0].cells[ci], h, bold=True, size=10)
+            for ri, st in enumerate(current, start=1):
+                vals = (
+                    st.get("student_en", ""),
+                    st.get("topic_en", ""),
+                    st.get("co_supervisor_en", "") or "—",
+                )
+                for ci, val in enumerate(vals):
+                    t.rows[ri].cells[ci].width = ws[ci]
+                    fill_cell(t.rows[ri].cells[ci], val, size=10)
+        else:
+            add_body(doc, "None.", italic=True)
+
+    render_student_group("M.A. Students:", sup.get("ma_past", []), sup.get("ma_current", []))
+    render_student_group("Ph.D. Students:", sup.get("phd_past", []), sup.get("phd_current", []))
+
+    # --- AWARDS / HONORS ---
+    add_section_heading(doc, "AWARDS / HONORS", space_before=12)
+    awards = data.get("awards_honors", {}).get("en", [])
+    if awards:
+        for aw in awards:
+            add_body(doc, f"•  {aw}", space_after=2)
+    else:
+        add_body(doc, "None.", italic=True)
+
+    # --- GRANTS ---
+    add_section_heading(doc, "GRANTS", space_before=12)
+    grants = data.get("grants", {}).get("awarded", [])
+    tbl_gr = doc.add_table(rows=1 + max(len(grants), 1), cols=3)
+    tbl_gr.alignment = WD_TABLE_ALIGNMENT.CENTER
+    set_table_borders(tbl_gr)
+    gr_widths = (Cm(2.6), Cm(9.9), Cm(3.5))
+    for c_idx, h in enumerate(("Year", "(Name of the Foundation)", "(Amount)")):
+        tbl_gr.rows[0].cells[c_idx].width = gr_widths[c_idx]
+        fill_cell(tbl_gr.rows[0].cells[c_idx], h, bold=True)
+    for idx, gr in enumerate(grants, start=1):
+        amt = str(gr.get("amount", ""))
+        if gr.get("grade"):
+            amt = f"{amt} ({gr['grade']})" if amt else str(gr["grade"])
+        vals = (str(gr.get("year", "")), str(gr.get("foundation_en", "")), amt)
+        for c_idx, val in enumerate(vals):
+            tbl_gr.rows[idx].cells[c_idx].width = gr_widths[c_idx]
+            fill_cell(tbl_gr.rows[idx].cells[c_idx], val)
+
+    # --- COURSES TAUGHT / TEACHING EXPERIENCE ---
+    add_section_heading(doc, "COURSES TAUGHT / TEACHING EXPERIENCE", space_before=12)
+    courses = data.get("courses_taught_en", {})
+    add_subheading(doc, "Undergraduate:", underline=True, bold=False, space_before=4)
+    add_body(doc, "B.A.", bold=True, space_after=2)
+    for c in courses.get("ba", []):
+        add_body(doc, f"•  {c}", space_after=2)
+
+    add_subheading(doc, "Graduate:", underline=True, bold=False, space_before=6)
+    if courses.get("ma"):
+        add_body(doc, "M.A.", bold=True, space_after=2)
+        for c in courses.get("ma", []):
+            add_body(doc, f"•  {c}", space_after=2)
+    if courses.get("phd"):
+        add_body(doc, "Ph.D.", bold=True, space_after=2)
+        for c in courses.get("phd", []):
+            add_body(doc, f"•  {c}", space_after=2)
+
+    # --- MAIN RESEARCH INTERESTS ---
+    add_section_heading(doc, "MAIN RESEARCH INTERESTS", space_before=12)
+    for idx, interest in enumerate(data.get("research_interests", {}).get("en", []), start=1):
+        add_body(doc, f"{idx}.  {interest}", space_after=2)
+
+    # --- ORGANIZED SCIENTIFIC CONFERENCES ---
+    add_section_heading(doc, "ORGANIZED SCIENTIFIC CONFERENCES", space_before=12)
+    org_confs = data.get("organized_conferences", {}).get("en", [])
+    if org_confs:
+        for oc in org_confs:
+            add_body(doc, f"•  {oc}", space_after=2)
+    else:
+        add_body(doc, "None.", italic=True)
+
+    # --- PROFESSIONAL FUNCTIONS ---
+    add_section_heading(doc, "PROFESSIONAL FUNCTIONS:", space_before=12)
+    add_body(doc, "(Memberships / Editorial Activities / Keynote in Conference)", italic=True, space_after=4)
+    for pf in data.get("professional_functions", {}).get("en", []):
+        add_body(doc, f"•  {pf}", space_after=2)
+
+    # --- ADDITIONAL INFORMATION ---
+    add_section_heading(doc, "ADDITIONAL INFORMATION", space_before=12)
+    for info in data.get("additional_information", {}).get("en", []):
+        add_body(doc, f"•  {info}", space_after=2)
+
+    # --- LIST OF PUBLICATIONS (New Page) ---
+    doc.add_page_break()
+    add_section_heading(doc, "LIST OF PUBLICATIONS", centered=True, space_before=0)
+
+    pubs = data.get("publications", {})
+    proc_type = meta.get("procedure_type", "promotion")
+    split_by_promotion = proc_type in ("promotion", "promotion_and_tenure")
+
+    until = pubs.get("until_last_promotion", {})
+    since = pubs.get("since_last_promotion", {})
+
+    if split_by_promotion:
+        add_section_heading(doc, "I. UNTIL LAST PROMOTION (REFEREED PUBLICATIONS)", space_before=8)
+        add_pub_category(doc, "BOOKS (as author)", until.get("books_author", []))
+        add_pub_category(doc, "BOOKS (as editor)", until.get("books_editor", []))
+        add_pub_category(doc, "CHAPTERS IN BOOKS", until.get("chapters", []))
+        add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (More than 10 pages)", until.get("book_reviews_long", []))
+        add_pub_category(doc, "ARTICLES IN REFEREED JOURNALS", until.get("articles", []))
+        add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (Less than 10 pages)", until.get("book_reviews_short", []))
+
+        add_section_heading(doc, "II. SINCE LAST PROMOTION", space_before=12)
+        add_pub_category(doc, "BOOKS (as author)", since.get("books_author", []), since.get("books_author_accepted", []), starred=True)
+        add_pub_category(doc, "BOOKS (as editor)", since.get("books_editor", []), since.get("books_editor_accepted", []), starred=True)
+        add_pub_category(doc, "CHAPTERS IN BOOKS", since.get("chapters", []), since.get("chapters_accepted", []), starred=True)
+        add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (More than 10 pages)", since.get("book_reviews_long", []))
+        add_pub_category(doc, "ARTICLES IN REFEREED JOURNALS", since.get("articles", []), since.get("articles_accepted", []), starred=True)
+        add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (Less than 10 pages)", since.get("book_reviews_short", []))
+    else:
+        add_section_heading(doc, "I. REFEREED PUBLICATIONS", space_before=8)
+        add_pub_category(doc, "BOOKS (as author)", until.get("books_author", []) + since.get("books_author", []), since.get("books_author_accepted", []), starred=True)
+        add_pub_category(doc, "BOOKS (as editor)", until.get("books_editor", []) + since.get("books_editor", []), since.get("books_editor_accepted", []), starred=True)
+        add_pub_category(doc, "CHAPTERS IN BOOKS", until.get("chapters", []) + since.get("chapters", []), since.get("chapters_accepted", []), starred=True)
+        add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (More than 10 pages)", until.get("book_reviews_long", []) + since.get("book_reviews_long", []))
+        add_pub_category(doc, "ARTICLES IN REFEREED JOURNALS", until.get("articles", []) + since.get("articles", []), since.get("articles_accepted", []), starred=True)
+        add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (Less than 10 pages)", until.get("book_reviews_short", []) + since.get("book_reviews_short", []))
+
+    add_pub_category(doc, "REVISED AND RESUBMITTED", since.get("revised_and_resubmitted", []))
+    add_pub_category(doc, "Papers submitted for publication", since.get("submitted", []))
+
+    # Non-refereed & Conferences (ALWAYS continuous chronological, no split)
+    add_pub_category(doc, "Non Refereed Publications", pubs.get("non_refereed", []))
+    add_pub_category(doc, "III. PAPERS PRESENTED AT SCIENTIFIC CONFERENCES", pubs.get("conferences", []))
+
+    # --- ACADEMIC PROFILE (New Page) ---
+    doc.add_page_break()
+    add_section_heading(doc, "ACADEMIC PROFILE", centered=True, space_before=0)
+    profile = data.get("academic_profile_en", {})
+    for para in profile.get("paragraphs", []):
+        p = add_body(doc, para, space_after=6)
+        p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    future = profile.get("future_plans_paragraph", "").strip()
+    if future:
+        p = add_body(doc, future, space_after=6)
+        p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        p.paragraph_format.space_before = Pt(6)
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    doc.save(str(output_path))
+    print(f"Successfully generated English CV: {output_path}")
+
+
+def main():
+    if len(sys.argv) != 3:
+        print("Usage: generate_english_cv.py <candidate_data.json> <output.docx>", file=sys.stderr)
+        sys.exit(1)
+    input_path = Path(sys.argv[1])
+    output_path = Path(sys.argv[2])
+    data = json.loads(input_path.read_text(encoding="utf-8"))
+    build_english_cv(data, output_path)
+
+
+if __name__ == "__main__":
+    main()
