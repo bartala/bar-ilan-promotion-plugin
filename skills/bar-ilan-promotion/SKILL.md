@@ -27,10 +27,17 @@ Before starting, consult the exact format specifications relative to this skill 
 - Hebrew Proposal Form template & rules: [proposal_form_format.md](./references/proposal_form_format.md)
 - Structured JSON input schema for generators: [candidate_schema.json](./references/candidate_schema.json)
 
+## Mandatory Privacy & Verification Notice (Display Upfront & at Handoff)
+
+**Before collecting sensitive personal data (Step 1)**, ALWAYS display a clear notice (in the user's language, Hebrew or English) stating:
+1. **Cloud AI Processing & Data Sharing Responsibility:** Information shared in this conversation is processed by cloud-based AI models. The user is solely responsible for deciding what personal or sensitive data to share — they may omit sensitive fields (such as Israeli ID number, date of birth, or phone number) and fill them in manually in the exported Word (`.docx`) files.
+2. **Verification & Anti-Hallucination Responsibility:** AI-generated drafts and counts may contain errors or hallucinations. The user is solely responsible for thoroughly reviewing and verifying every detail, citation, DOI link, count, and statement in the generated `.docx` files before submitting them to any committee.
+
 ## Step-by-Step Workflow
 
 ### Step 1: Intake & CV Parsing
-1. Ask the user for their current CV (file or pasted text) and confirm whether they want both documents generated (default) or only one.
+1. Present the **Mandatory Privacy & Verification Notice** above.
+2. Ask the user for their current CV (file or pasted text) and confirm whether they want both documents generated (default) or only one.
 2. Read the CV thoroughly (for `.docx` files, extract text with Python `python-docx` if needed).
 3. Extract all available information into the structure defined in [candidate_schema.json](./references/candidate_schema.json).
 
@@ -88,3 +95,4 @@ After generating the `.docx` files, verify and report to the user:
 4. **Post-Doctoral row**: deleted from the Education table if the candidate has no postdoc.
 5. **Department Chair (`רמ"ח`) fields**: Section 16 (`חיוניות למחלקה`), Table 19ה (`משובי הוראה`), and the signature block are clearly marked for the Department Chair to complete.
 6. **Mandatory attachments reminder**: Remind the candidate to attach acceptance letters for any `Accepted for Publication` papers, and `נספח ג'` if a family relationship exists (or `נספח א' + ב'` if on the parallel teaching track).
+7. **Final verification disclaimer**: Explicitly remind the candidate that the documents were generated with cloud AI assistance and that they must carefully verify every entry, citation, DOI link, and summary count for accuracy and ensure no AI hallucinations exist before submitting.

@@ -1,5 +1,12 @@
 # Bar-Ilan University Academic Promotion - Universal AI Skill & Plugin
 
+> [!IMPORTANT]
+> **הצהרת פרטיות ואחריות / Privacy & Verification Disclaimer**
+> - **עיבוד ענן באמצעות AI:** הנתונים המוזנים לצ'אט מעובדים באמצעות מודלי בינה מלאכותית בענן. **כל משתמש/ת אחראי/ת באופן בלעדי** לשיקול הדעת לגבי שיתוף מידע אישי או רגיש (כגון מס' ת"ז, תאריך לידה או מידע חסוי) — ניתן להשאיר שדות רגישים ריקים ולהשלים אותם ידנית בקובץ ה-Word הסופי.
+> - **אחריות לאימות ובדיקה:** תוצרי AI עלולים להכיל אי-דיוקים או הזיות (hallucinations). **האחריות הבלעדית לבדיקה, אימות ודיוק** של כל הנתונים, הפרסומים, הקישורים, המספרים והטבלאות לפני הגשה לוועדות האוניברסיטה חלה על המועמד/ת בלבד.
+>
+> *Data submitted to this tool is processed by cloud-based AI models. Each user is solely responsible for deciding what personal or sensitive data to share (sensitive fields such as ID numbers can be left blank and filled in manually in the exported `.docx`). Users are also solely responsible for verifying that all generated files are completely accurate and free of AI errors or hallucinations prior to submission.*
+
 חבילת הפצה אוניברסלית (Plugin / Skill / Custom GPT) שממירה קורות חיים קיימים של חבר/ת סגל לשני המסמכים הרשמיים של **אוניברסיטת בר-אילן** בפורמט Word (`.docx`):
 
 1. **טופס הצעה לוועדת המינויים (עברית, RTL מלא)** — סעיפים 1–19, כולל סימון משבצות אוטומטי, קישורי מקור לכל מאמר, חישוב אוטומטי של **טופס ריכוז ההישגים האקדמיים** ונספחים מותנים (נספח א', ב', ג').
