@@ -12,7 +12,7 @@
 ### 1. Antigravity
 התקנה בפקודה אחת מ-GitHub:
 ```bash
-agy plugin install https://github.com/<YOUR_ORG>/bar-ilan-promotion-plugin
+agy plugin install https://github.com/bartala/bar-ilan-promotion-plugin
 ```
 *(דרישת קדם מקומית: `uv` או `python3` עם `python-docx`.)*
 
@@ -42,6 +42,6 @@ git init
 git add .
 git commit -m "Initial release: Bar-Ilan University promotion dossier plugin"
 git branch -M main
-git remote add origin https://github.com/<YOUR_ORG>/bar-ilan-promotion-plugin.git
+git remote add origin https://github.com/bartala/bar-ilan-promotion-plugin.git
 git push -u origin main
 ```
