@@ -34,14 +34,25 @@ FONT_NAME = "Arial"
 
 def set_rtl_paragraph(p):
     pPr = p._p.get_or_add_pPr()
-    bidi = OxmlElement("w:bidi")
-    pPr.append(bidi)
+    bidi = pPr.find(qn("w:bidi"))
+    if bidi is None:
+        bidi = OxmlElement("w:bidi")
+        pPr.append(bidi)
+    bidi.set(qn("w:val"), "1")
 
 
 def set_rtl_run(run):
     rPr = run._r.get_or_add_rPr()
-    rtl = OxmlElement("w:rtl")
-    rPr.append(rtl)
+    rtl = rPr.find(qn("w:rtl"))
+    if rtl is None:
+        rtl = OxmlElement("w:rtl")
+        rPr.append(rtl)
+    rtl.set(qn("w:val"), "1")
+    lang = rPr.find(qn("w:lang"))
+    if lang is None:
+        lang = OxmlElement("w:lang")
+        rPr.append(lang)
+    lang.set(qn("w:bidi"), "he-IL")
     rFonts = rPr.find(qn("w:rFonts"))
     if rFonts is None:
         rFonts = OxmlElement("w:rFonts")
@@ -95,7 +106,7 @@ def add_rtl_p(
     bold: bool = False,
     underline: bool = False,
     size: int = 11,
-    align=WD_ALIGN_PARAGRAPH.RIGHT,
+    align=None,
     space_before: int = 2,
     space_after: int = 4,
     color: RGBColor | None = None,
@@ -103,7 +114,11 @@ def add_rtl_p(
 ):
     p = doc.add_paragraph()
     set_rtl_paragraph(p)
-    p.alignment = align
+    # In OOXML, omitting w:jc on a w:bidi="1" paragraph aligns to the RIGHT edge
+    # across Microsoft Word, Apple Pages, Google Docs, and LibreOffice.
+    # (Setting WD_ALIGN_PARAGRAPH.RIGHT on a bidi paragraph inverts to visual-LEFT in Word!)
+    if align is not None:
+        p.alignment = align
     p.paragraph_format.space_before = Pt(space_before)
     p.paragraph_format.space_after = Pt(space_after)
     p.paragraph_format.keep_with_next = keep_with_next
@@ -123,14 +138,15 @@ def fill_rtl_cell(
     cell,
     text: str,
     bold: bool = False,
-    align=WD_ALIGN_PARAGRAPH.RIGHT,
+    align=None,
     size: int = 10,
     shade: str | None = None,
 ):
     cell.text = ""
     p = cell.paragraphs[0]
     set_rtl_paragraph(p)
-    p.alignment = align
+    if align is not None:
+        p.alignment = align
     p.paragraph_format.space_before = Pt(1)
     p.paragraph_format.space_after = Pt(1)
     r = p.add_run(str(text))
@@ -215,6 +231,11 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
     section.bottom_margin = Cm(2.0)
     section.left_margin = Cm(2.2)
     section.right_margin = Cm(2.2)
+
+    # Set section-level RTL direction for Hebrew document
+    sectPr = section._sectPr
+    sect_bidi = OxmlElement("w:bidi")
+    sectPr.append(sect_bidi)
 
     meta = data.get("meta", {})
     personal = data.get("personal", {})
@@ -366,7 +387,7 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
     def render_he_students(subtitle: str, items: list[dict], year_key: str, year_label: str):
         add_rtl_p(doc, subtitle, bold=True, underline=True, size=10, space_before=4, keep_with_next=True)
         if not items:
-            add_rtl_p(doc, "אין.", size=10)
+            add_rtl_p(doc, '[להשלמה ע"י המועמד / אין]', size=10)
             return
         t = doc.add_table(rows=1 + len(items), cols=3)
         t.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -619,7 +640,7 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
         shade = "F7F7F7" if is_total else None
         for ci, val in enumerate((c0, c1, str(c2), str(c3))):
             tbl_s1.rows[ri].cells[ci].width = ws1[ci]
-            align = WD_ALIGN_PARAGRAPH.CENTER if ci >= 2 else WD_ALIGN_PARAGRAPH.RIGHT
+            align = WD_ALIGN_PARAGRAPH.CENTER if ci >= 2 else None
             fill_rtl_cell(tbl_s1.rows[ri].cells[ci], val, bold=(is_total or ci == 0), align=align, shade=shade)
 
     # ב. הרצאות בכנסים וימי עיון
@@ -655,7 +676,7 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
     for ri, (c0, c1, c2) in enumerate(conf_rows):
         for ci, val in enumerate((c0, c1, str(c2))):
             tbl_s2.rows[ri].cells[ci].width = ws2[ci]
-            fill_rtl_cell(tbl_s2.rows[ri].cells[ci], val, bold=(ci == 0), align=WD_ALIGN_PARAGRAPH.CENTER if ci == 2 else WD_ALIGN_PARAGRAPH.RIGHT)
+            fill_rtl_cell(tbl_s2.rows[ri].cells[ci], val, bold=(ci == 0), align=WD_ALIGN_PARAGRAPH.CENTER if ci == 2 else None)
 
     # ג. מענקי מחקר
     add_rtl_p(doc, "ג. מענקי מחקר", bold=True, size=11, space_before=8, keep_with_next=True)
