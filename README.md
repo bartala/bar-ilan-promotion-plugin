@@ -1,4 +1,4 @@
-# Bar-Ilan University Academic Promotion Dossier — Universal AI Skill & Plugin
+# Bar-Ilan University Academic Promotion - Universal AI Skill & Plugin
 
 חבילת הפצה אוניברסלית (Plugin / Skill / Custom GPT) שממירה קורות חיים קיימים של חבר/ת סגל לשני המסמכים הרשמיים של **אוניברסיטת בר-אילן** בפורמט Word (`.docx`):
 
