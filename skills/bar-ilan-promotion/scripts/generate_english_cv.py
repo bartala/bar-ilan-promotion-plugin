@@ -147,10 +147,40 @@ def fill_cell(cell, text: str, bold: bool = False, underline: bool = False, alig
     set_cell_padding(cell)
 
 
-def format_citation_text(item: Any) -> str:
+def parse_pub_item(item: Any) -> tuple[str, str, str]:
     if isinstance(item, str):
-        return item
-    return str(item.get("citation", "")).strip()
+        return item.strip(), "", ""
+    return (
+        str(item.get("citation", "")).strip(),
+        str(item.get("journal_ranking", "")).strip(),
+        str(item.get("url", "")).strip(),
+    )
+
+
+def render_pub_entry(doc: Document, counter: int, item: Any):
+    cit, ranking, url = parse_pub_item(item)
+    if not cit:
+        return False
+    p = doc.add_paragraph()
+    p.paragraph_format.left_indent = Cm(0.75)
+    p.paragraph_format.first_line_indent = Cm(-0.75)
+    p.paragraph_format.space_before = Pt(1)
+    p.paragraph_format.space_after = Pt(3)
+    r = p.add_run(f"{counter}. {cit}")
+    r.font.name = FONT_NAME
+    r.font.size = Pt(11)
+    if ranking:
+        r_rank = p.add_run(f"  [{ranking}]")
+        r_rank.bold = True
+        r_rank.font.name = FONT_NAME
+        r_rank.font.size = Pt(10)
+        r_rank.font.color.rgb = RGBColor(0x1F, 0x4E, 0x79)
+    if url:
+        r_url = p.add_run(f"  ({url})")
+        r_url.font.name = FONT_NAME
+        r_url.font.size = Pt(9.5)
+        r_url.font.color.rgb = RGBColor(0x05, 0x63, 0xC1)
+    return True
 
 
 def add_pub_category(
@@ -169,34 +199,14 @@ def add_pub_category(
 
     counter = 1
     for item in items:
-        cit = format_citation_text(item)
-        if not cit:
-            continue
-        p = doc.add_paragraph()
-        p.paragraph_format.left_indent = Cm(0.75)
-        p.paragraph_format.first_line_indent = Cm(-0.75)
-        p.paragraph_format.space_before = Pt(1)
-        p.paragraph_format.space_after = Pt(3)
-        r = p.add_run(f"{counter}. {cit}")
-        r.font.name = FONT_NAME
-        r.font.size = Pt(11)
-        counter += 1
+        if render_pub_entry(doc, counter, item):
+            counter += 1
 
     if accepted_items:
         add_subheading(doc, "*ACCEPTED FOR PUBLICATION", underline=True, bold=True, space_before=4)
         for item in accepted_items:
-            cit = format_citation_text(item)
-            if not cit:
-                continue
-            p = doc.add_paragraph()
-            p.paragraph_format.left_indent = Cm(0.75)
-            p.paragraph_format.first_line_indent = Cm(-0.75)
-            p.paragraph_format.space_before = Pt(1)
-            p.paragraph_format.space_after = Pt(3)
-            r = p.add_run(f"{counter}. {cit}")
-            r.font.name = FONT_NAME
-            r.font.size = Pt(11)
-            counter += 1
+            if render_pub_entry(doc, counter, item):
+                counter += 1
 
 
 def build_english_cv(data: dict[str, Any], output_path: Path):

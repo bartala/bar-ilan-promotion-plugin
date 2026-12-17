@@ -178,6 +178,7 @@
         {
           "citation": "A. Candidate (2019). Article Title. Journal Name, 12(3), pp. 45-62.",
           "url": "https://doi.org/10.xxxx/yyyy",
+          "journal_ranking": "SJR: Q1, 18/335, SJR 2.45; JIF: 4.1 (Q1)",
           "authorship_role": "sole | first_or_senior | equal | other",
           "is_translation": false,
           "manuscript_pages": ""

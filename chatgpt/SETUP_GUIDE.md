@@ -10,9 +10,10 @@
    - **Conversation starters** (מומלץ):
      - `העליתי את קורות החיים שלי — עזור לי להכין טופס הצעה וקובץ קורות חיים באנגלית לקידום בבר-אילן`
      - `בדוק מה חסר בקורות החיים שלי עבור טופס ההצעה לוועדת המינויים`
-3. תחת **Knowledge**, לחץ על **Upload files** והעלה את **5 הקבצים הבאים** מתוך `skills/bar-ilan-promotion/`:
+3. תחת **Knowledge**, לחץ על **Upload files** והעלה את **6 הקבצים הבאים** מתוך `skills/bar-ilan-promotion/`:
    - `references/english_cv_format.md`
    - `references/proposal_form_format.md`
+   - `references/journal_rankings_guide.md`
    - `references/candidate_schema.json`
    - `scripts/generate_english_cv.py`
    - `scripts/generate_proposal_form.py`

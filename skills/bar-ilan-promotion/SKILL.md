@@ -25,6 +25,7 @@ This skill converts a candidate's existing CV (PDF, DOCX, Markdown, or pasted te
 Before starting, consult the exact format specifications relative to this skill directory:
 - English CV template & rules: [english_cv_format.md](./references/english_cv_format.md)
 - Hebrew Proposal Form template & rules: [proposal_form_format.md](./references/proposal_form_format.md)
+- Journal Rankings (SJR & WOK/JIF) & Missing Article Links guide: [journal_rankings_guide.md](./references/journal_rankings_guide.md)
 - Structured JSON input schema for generators: [candidate_schema.json](./references/candidate_schema.json)
 
 ## Mandatory Privacy & Verification Notice (Display Upfront & at Handoff)
@@ -59,10 +60,11 @@ Standard academic CVs almost always omit specific administrative fields required
 - **Grants**:
   - Competitive grants: explicitly confirm **co-PIs and who was PI**, amount, and any rating/grade
   - **Unfunded grant applications** (`הצעות שהוגשו אך לא זכו במימון`) — required in Proposal Form Section 11ב and Summary Table 19ג
-- **Publications Verification**:
+- **Publications Verification, Missing Links & Journal Rankings** (see [journal_rankings_guide.md](./references/journal_rankings_guide.md)):
   - Confirm the cutoff between **Until Last Promotion** and **Since Last Promotion** (omitted for New Appointment or Tenure-Only committee)
   - Confirm **authorship role** for each refereed journal article (`sole` / `first_or_senior` / `equal` / `other`) for accurate counts in `טופס ריכוז ההישגים האקדמיים`
-  - Confirm **DOI / source URL** for every article (mandatory in Proposal Form Section 17)
+  - **Missing DOI / Source Links (proactive enrichment)**: Proposal Form Section 17 requires a source link for every article. Whenever any published article or book in the CV lacks a URL/DOI, proactively search for its verified `https://doi.org/...` or official publisher URL and populate `url` (verify title, authors, and year match — **never invent a DOI**). Flag any publication whose link could not be verified online.
+  - **Journal Rankings (SJR & WOK/JCR/JIF)**: Populate `journal_ranking` for every refereed journal article. When web access is available, look up **SJR** metrics from `scimagojr.com` (Quartile `Q1`–`Q4`, category rank `id/total` e.g. `18/335`, and SJR score) and ask the candidate to verify the chosen subject field. For **WOK / JCR / JIF** (`jcr.clarivate.com`, which requires university login), either use values already provided by the candidate or mark `[JIF: to be filled from Clarivate JCR]` and share the step-by-step instructions from `journal_rankings_guide.md`.
   - Confirm **manuscript page counts** for `Accepted for Publication` items (and remind candidate to attach acceptance letters)
   - Flag any **translated articles** (`מאמר מתורגם`) — exclude them from publication counts per BIU rules
   - Classify conference presentations by type (`international` / `lecture` / `poster_other`) and location (`israel` / `abroad`) for Summary Table 19ב

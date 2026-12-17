@@ -159,15 +159,17 @@ def fill_rtl_cell(
         set_cell_shading(cell, shade)
 
 
-def add_ltr_citation(doc: Document, idx: int, item: Any):
+def add_ltr_citation(doc: Document, idx: int, item: Any, require_link: bool = False):
     if isinstance(item, str):
         cit = item
         url = ""
         manuscript_pages = ""
+        ranking = ""
     else:
         cit = str(item.get("citation", "")).strip()
         url = str(item.get("url", "")).strip()
         manuscript_pages = str(item.get("manuscript_pages", "")).strip()
+        ranking = str(item.get("journal_ranking", "")).strip()
 
     if not cit:
         return
@@ -186,11 +188,24 @@ def add_ltr_citation(doc: Document, idx: int, item: Any):
     r.font.name = FONT_NAME
     r.font.size = Pt(10)
 
+    if ranking:
+        r_rank = p.add_run(f"  [{ranking}]")
+        r_rank.bold = True
+        r_rank.font.name = FONT_NAME
+        r_rank.font.size = Pt(9.5)
+        r_rank.font.color.rgb = RGBColor(0x1F, 0x4E, 0x79)
+
     if url:
         r_link = p.add_run(f"  |  Link: {url}")
         r_link.font.name = FONT_NAME
         r_link.font.size = Pt(9)
         r_link.font.color.rgb = RGBColor(0x05, 0x63, 0xC1)
+    elif require_link:
+        r_miss = p.add_run("  |  [Missing source link — add DOI/URL]")
+        r_miss.bold = True
+        r_miss.font.name = FONT_NAME
+        r_miss.font.size = Pt(9)
+        r_miss.font.color.rgb = RGBColor(0xB0, 0x00, 0x20)
 
 
 def count_non_translated(items: list[Any]) -> int:
@@ -532,12 +547,12 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
             add_rtl_p(doc, label, bold=True, underline=True, size=11, space_before=6, keep_with_next=True)
             idx = 1
             for item in published:
-                add_ltr_citation(doc, idx, item)
+                add_ltr_citation(doc, idx, item, require_link=True)
                 idx += 1
             if accepted:
                 add_rtl_p(doc, "ספרים ומאמרים שהתקבלו לפרסום** / ACCEPTED FOR PUBLICATION (יש לצרף אישור קבלה ומספר עמודי כתב היד):", bold=True, size=10, space_before=3)
                 for item in accepted:
-                    add_ltr_citation(doc, idx, item)
+                    add_ltr_citation(doc, idx, item, require_link=False)
                     idx += 1
 
     add_rtl_p(doc, "א. פרסומים שפיטים / Refereed Publications", bold=True, underline=True, size=12, space_before=6)
