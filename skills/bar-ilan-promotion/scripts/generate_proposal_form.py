@@ -546,22 +546,23 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
         for it in (data.get(key, {}).get("he", []) or data.get(key, {}).get("en", [])):
             add_rtl_p(doc, f"•  {it}", space_after=2)
 
-    # --- 16. חיוניות למחלקה + חתימת רמ"ח מיד לאחר סעיף 16 ---
-    add_rtl_p(doc, "16.  חיוניות למחלקה:", bold=True, underline=True, space_before=8, keep_with_next=True)
+    # --- 16. חיוניות למחלקה + חתימת רמ"ח בתחתית דף סעיף 16 ---
+    doc.add_page_break()
+    add_rtl_p(doc, "16.  חיוניות למחלקה:", bold=True, underline=True, space_before=4, keep_with_next=True)
     tbl16 = doc.add_table(rows=1, cols=1)
     tbl16.alignment = WD_TABLE_ALIGNMENT.CENTER
     set_rtl_table(tbl16)
     set_table_borders(tbl16)
     tbl16.rows[0].cells[0].width = Cm(16.6)
-    fill_rtl_cell(tbl16.rows[0].cells[0], "\n\n\n\n", size=10)
+    fill_rtl_cell(tbl16.rows[0].cells[0], "\n" * 28, size=10)
 
-    # Department Chair Signature immediately after Section 16 (NOT at the end of the CV!)
+    # Department Chair Signature anchored at the bottom of the Section 16 page
     add_rtl_p(
         doc,
         "תאריך: _______________          חתימת ראש המחלקה: _______________________          (שם ברור)",
         bold=True,
-        space_before=14,
-        space_after=8,
+        space_before=16,
+        space_after=4,
     )
 
     # --- 17. רשימת פרסומים ---

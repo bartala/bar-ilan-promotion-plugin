@@ -74,7 +74,7 @@ Standard academic CVs almost always omit specific administrative fields required
   - Classify conference presentations by type (`international` / `lecture` / `poster_other`), location (`israel` / `abroad`), and promotion period (until / since last promotion).
 - **NO placeholders & NO form instructions rule**: Never insert `[להשלים...]`, `[To be filled]`, `[TBD]`, or template instruction hints inside generated `.docx` documents. Leave missing values blank after asking the user.
 - **Department Chair signature & Section 18 rules**:
-  - In the Hebrew Proposal Form, place the Department Chair signature block **immediately after Section 16** (NOT at the end of the CV/tables).
+  - In the Hebrew Proposal Form, place the Department Chair signature block **at the bottom of the Section 16 page** (NOT at the end of the CV/tables).
   - **Omit Section 18 (`פרופיל אקדמי`)** from the Proposal Form for promotion procedures (New Appointment only, up to 2 pages). For promotion, Academic Profile belongs in the English CV only.
 
 ### Step 3: Draft the Academic Profile

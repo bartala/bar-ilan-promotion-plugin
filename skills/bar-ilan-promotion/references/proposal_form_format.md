@@ -61,7 +61,7 @@ This reference documents the exact structure, fields, rules, and appendices of t
 14. **תחומי התמחות מדעיים**.
 15. **מידע נוסף**.
 16. **חיוניות למחלקה** (למילוי ע"י ראש המחלקה — להשאיר שטח נקי ללא טקסט הוראות).
-    - **Signature Block (`חתימת ראש המחלקה`) MUST appear immediately after Section 16** — **NOT** at the end of the CV / summary tables!
+    - **Signature Block (`חתימת ראש המחלקה`) MUST appear at the bottom of the Section 16 page** — **NOT** at the end of the CV / summary tables!
 17. **רשימת פרסומים**:
     - **Mandatory separation (for promotion)**: Separate into **`עד הדרגה האחרונה`** and **`מהדרגה האחרונה`** for ALL refereed categories (**books, edited books, chapters in books, articles, book reviews**), **grants**, and **conferences** (`הרצאות בכנסים מדעיים`).
     - **Order**: Oldest to newest (`מהישן לחדש`).
