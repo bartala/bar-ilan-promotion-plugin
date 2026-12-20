@@ -127,23 +127,38 @@
     ]
   },
   "grants": {
-    "awarded": [
+    "until_last_promotion": [
       {
-        "year": "2022-2026",
-        "foundation_en": "ISF - Grant Title (with Prof. X – PI: Dr. Candidate)",
+        "year": "2018-2021",
+        "foundation_en": "ISF - Grant Title",
         "foundation_he": "הקרן הלאומית למדע (ISF)",
-        "submission_year": "2022",
-        "amount": "$ 150,000",
-        "role": "PI",
+        "submission_year": "2018",
+        "amount": "$ 120,000",
+        "pi_and_partners": "PI: Dr. Candidate (solo)",
+        "my_share_percent": "100%",
         "grade": ""
       }
     ],
+    "since_last_promotion": [
+      {
+        "year": "2022-2026",
+        "foundation_en": "ISF - Grant Title",
+        "foundation_he": "הקרן הלאומית למדע (ISF)",
+        "submission_year": "2022",
+        "amount": "$ 150,000",
+        "pi_and_partners": "PI: Prof. X; Co-PI: Dr. Candidate",
+        "my_share_percent": "50%",
+        "grade": ""
+      }
+    ],
+    "awarded": [],
     "unfunded": [
       {
         "foundation_he": "ERC Starting Grant",
         "submission_year": "2023",
         "amount": "€ 1,500,000",
-        "role": "PI"
+        "pi_and_partners": "PI: Dr. Candidate (solo)",
+        "my_share_percent": "100%"
       }
     ]
   },
@@ -178,7 +193,9 @@
         {
           "citation": "A. Candidate (2019). Article Title. Journal Name, 12(3), pp. 45-62.",
           "url": "https://doi.org/10.xxxx/yyyy",
-          "journal_ranking": "SJR: Q1, 18/335, SJR 2.45; JIF: 4.1 (Q1)",
+          "isi_ranking": "IF: 4.1, Information Science, 12/160, Q1",
+          "sjr_ranking": "Information Systems, 18/335, Q1",
+          "contribution": "Short paragraph describing the candidate's specific contribution in this collaborative work.",
           "authorship_role": "sole | first_or_senior | equal | other",
           "is_translation": false,
           "manuscript_pages": ""
@@ -201,13 +218,21 @@
       "submitted": []
     },
     "non_refereed": [],
-    "conferences": [
+    "conferences_until_last_promotion": [
+      {
+        "citation": "A. Candidate (2019). Talk Title. International Conference, Paris, France.",
+        "category": "international | lecture | poster_other",
+        "location": "israel | abroad"
+      }
+    ],
+    "conferences_since_last_promotion": [
       {
         "citation": "A. Candidate (2023). Talk Title. International Conference, London, UK.",
         "category": "international | lecture | poster_other",
         "location": "israel | abroad"
       }
-    ]
+    ],
+    "conferences": []
   },
   "academic_profile_en": {
     "paragraphs": [

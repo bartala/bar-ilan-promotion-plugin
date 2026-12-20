@@ -147,39 +147,80 @@ def fill_cell(cell, text: str, bold: bool = False, underline: bool = False, alig
     set_cell_padding(cell)
 
 
-def parse_pub_item(item: Any) -> tuple[str, str, str]:
+def parse_pub_item(item: Any) -> dict[str, str]:
     if isinstance(item, str):
-        return item.strip(), "", ""
-    return (
-        str(item.get("citation", "")).strip(),
-        str(item.get("journal_ranking", "")).strip(),
-        str(item.get("url", "")).strip(),
-    )
+        return {"citation": item.strip(), "url": "", "isi_ranking": "", "sjr_ranking": "", "journal_ranking": "", "contribution": ""}
+    return {
+        "citation": str(item.get("citation", "")).strip(),
+        "url": str(item.get("url", "")).strip(),
+        "isi_ranking": str(item.get("isi_ranking", "")).strip(),
+        "sjr_ranking": str(item.get("sjr_ranking", "")).strip(),
+        "journal_ranking": str(item.get("journal_ranking", "")).strip(),
+        "contribution": str(item.get("contribution", "")).strip(),
+    }
 
 
-def render_pub_entry(doc: Document, counter: int, item: Any):
-    cit, ranking, url = parse_pub_item(item)
+def render_pub_entry(doc: Document, counter: int, item: Any, include_rankings_and_contribution: bool = True):
+    parsed = parse_pub_item(item)
+    cit = parsed["citation"]
     if not cit:
         return False
+
     p = doc.add_paragraph()
     p.paragraph_format.left_indent = Cm(0.75)
     p.paragraph_format.first_line_indent = Cm(-0.75)
-    p.paragraph_format.space_before = Pt(1)
-    p.paragraph_format.space_after = Pt(3)
+    p.paragraph_format.space_before = Pt(2)
+    p.paragraph_format.space_after = Pt(1)
     r = p.add_run(f"{counter}. {cit}")
     r.font.name = FONT_NAME
     r.font.size = Pt(11)
-    if ranking:
-        r_rank = p.add_run(f"  [{ranking}]")
-        r_rank.bold = True
-        r_rank.font.name = FONT_NAME
-        r_rank.font.size = Pt(10)
-        r_rank.font.color.rgb = RGBColor(0x1F, 0x4E, 0x79)
-    if url:
-        r_url = p.add_run(f"  ({url})")
+
+    if parsed["url"]:
+        p_url = doc.add_paragraph()
+        p_url.paragraph_format.left_indent = Cm(0.75)
+        p_url.paragraph_format.space_before = Pt(0)
+        p_url.paragraph_format.space_after = Pt(1)
+        r_lbl = p_url.add_run("Link: ")
+        r_lbl.bold = True
+        r_lbl.font.name = FONT_NAME
+        r_lbl.font.size = Pt(9.5)
+        r_url = p_url.add_run(parsed["url"])
         r_url.font.name = FONT_NAME
         r_url.font.size = Pt(9.5)
         r_url.font.color.rgb = RGBColor(0x05, 0x63, 0xC1)
+
+    if include_rankings_and_contribution:
+        rank_parts = []
+        if parsed["isi_ranking"]:
+            rank_parts.append(f"ISI (Web of Science): {parsed['isi_ranking']}")
+        if parsed["sjr_ranking"]:
+            rank_parts.append(f"SJR: {parsed['sjr_ranking']}")
+        if not rank_parts and parsed["journal_ranking"]:
+            rank_parts.append(parsed["journal_ranking"])
+        if rank_parts:
+            p_rk = doc.add_paragraph()
+            p_rk.paragraph_format.left_indent = Cm(0.75)
+            p_rk.paragraph_format.space_before = Pt(0)
+            p_rk.paragraph_format.space_after = Pt(1)
+            r_rk = p_rk.add_run("  |  ".join(rank_parts))
+            r_rk.font.name = FONT_NAME
+            r_rk.font.size = Pt(9.5)
+            r_rk.font.color.rgb = RGBColor(0x1F, 0x4E, 0x79)
+
+        if parsed["contribution"]:
+            p_c = doc.add_paragraph()
+            p_c.paragraph_format.left_indent = Cm(0.75)
+            p_c.paragraph_format.space_before = Pt(0)
+            p_c.paragraph_format.space_after = Pt(3)
+            r_cl = p_c.add_run("My contribution: ")
+            r_cl.bold = True
+            r_cl.italic = True
+            r_cl.font.name = FONT_NAME
+            r_cl.font.size = Pt(10)
+            r_ct = p_c.add_run(parsed["contribution"])
+            r_ct.font.name = FONT_NAME
+            r_ct.font.size = Pt(10)
+
     return True
 
 
@@ -189,6 +230,7 @@ def add_pub_category(
     items: list[Any],
     accepted_items: list[Any] | None = None,
     starred: bool = False,
+    include_rankings_and_contribution: bool = True,
 ):
     accepted_items = accepted_items or []
     if not items and not accepted_items:
@@ -199,17 +241,17 @@ def add_pub_category(
 
     counter = 1
     for item in items:
-        if render_pub_entry(doc, counter, item):
+        if render_pub_entry(doc, counter, item, include_rankings_and_contribution):
             counter += 1
 
     if accepted_items:
         add_subheading(doc, "*ACCEPTED FOR PUBLICATION", underline=True, bold=True, space_before=4)
         for item in accepted_items:
-            if render_pub_entry(doc, counter, item):
+            if render_pub_entry(doc, counter, item, include_rankings_and_contribution):
                 counter += 1
 
 
-def build_english_cv(data: dict[str, Any], output_path: Path):
+def build_english_cv(data: dict[str, Any], output_path: Path, include_rankings_and_contribution: bool = True):
     doc = Document()
 
     # Page setup: A4
@@ -225,10 +267,11 @@ def build_english_cv(data: dict[str, Any], output_path: Path):
     meta = data.get("meta", {})
     personal = data.get("personal", {})
 
-    title_prefix = meta.get("current_title_prefix", "DR.").strip()
+    title_prefix = meta.get("current_title_prefix", "Dr.").strip()
     name_en = personal.get("name_en", "").strip()
     date_en = meta.get("date_english", "").strip()
-    header_left = f"{title_prefix} {name_en} (Ph.D.)" if name_en else f"{title_prefix} (Ph.D.)"
+    full_date_en = meta.get("full_date_english", date_en).strip()
+    header_left = f"{title_prefix} {name_en}" if name_en else title_prefix
 
     configure_header(section.first_page_header, header_left, date_en)
     configure_header(section.header, header_left, date_en)
@@ -260,11 +303,14 @@ def build_english_cv(data: dict[str, Any], output_path: Path):
     r2.font.size = Pt(12)
 
     dept_en = meta.get("department_en", "")
-    for line in (
+    title_lines = [
         f"DEPARTMENT OF – {dept_en}",
         "CURRICULUM VITAE",
         f"Name: {name_en}",
-    ):
+    ]
+    if full_date_en:
+        title_lines.append(full_date_en)
+    for line in title_lines:
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.space_before = Pt(2)
@@ -431,24 +477,49 @@ def build_english_cv(data: dict[str, Any], output_path: Path):
     else:
         add_body(doc, "None.", italic=True)
 
-    # --- GRANTS ---
+    # --- GRANTS (competitive only, NO unfunded grants in English CV) ---
     add_section_heading(doc, "GRANTS", space_before=12)
-    grants = data.get("grants", {}).get("awarded", [])
-    tbl_gr = doc.add_table(rows=1 + max(len(grants), 1), cols=3)
-    tbl_gr.alignment = WD_TABLE_ALIGNMENT.CENTER
-    set_table_borders(tbl_gr)
-    gr_widths = (Cm(2.6), Cm(9.9), Cm(3.5))
-    for c_idx, h in enumerate(("Year", "(Name of the Foundation)", "(Amount)")):
-        tbl_gr.rows[0].cells[c_idx].width = gr_widths[c_idx]
-        fill_cell(tbl_gr.rows[0].cells[c_idx], h, bold=True)
-    for idx, gr in enumerate(grants, start=1):
-        amt = str(gr.get("amount", ""))
-        if gr.get("grade"):
-            amt = f"{amt} ({gr['grade']})" if amt else str(gr["grade"])
-        vals = (str(gr.get("year", "")), str(gr.get("foundation_en", "")), amt)
-        for c_idx, val in enumerate(vals):
-            tbl_gr.rows[idx].cells[c_idx].width = gr_widths[c_idx]
-            fill_cell(tbl_gr.rows[idx].cells[c_idx], val)
+    grants_data = data.get("grants", {})
+    grants_until = grants_data.get("until_last_promotion", [])
+    grants_since = grants_data.get("since_last_promotion", [])
+    grants_legacy = grants_data.get("awarded", [])
+    proc_type = meta.get("procedure_type", "promotion")
+    split_by_promotion = proc_type in ("promotion", "promotion_and_tenure")
+
+    def render_grants_table(rows_list: list[dict[str, Any]]):
+        if not rows_list:
+            return
+        tbl_gr = doc.add_table(rows=1 + len(rows_list), cols=4)
+        tbl_gr.alignment = WD_TABLE_ALIGNMENT.CENTER
+        set_table_borders(tbl_gr)
+        gr_widths = (Cm(2.2), Cm(7.6), Cm(3.2), Cm(3.0))
+        for c_idx, h in enumerate(("Year", "Foundation, Title & PI / Partners", "Total Amount", "My Share (%)")):
+            tbl_gr.rows[0].cells[c_idx].width = gr_widths[c_idx]
+            fill_cell(tbl_gr.rows[0].cells[c_idx], h, bold=True, size=10)
+        for idx, gr in enumerate(rows_list, start=1):
+            desc = str(gr.get("foundation_en", "")).strip()
+            pi_info = str(gr.get("pi_and_partners", "")).strip()
+            if pi_info:
+                desc = f"{desc} ({pi_info})" if desc else pi_info
+            amt = str(gr.get("amount", "")).strip()
+            if gr.get("grade"):
+                amt = f"{amt} ({gr['grade']})" if amt else str(gr["grade"])
+            share = str(gr.get("my_share_percent", "")).strip()
+            vals = (str(gr.get("year", "")), desc, amt, share)
+            for c_idx, val in enumerate(vals):
+                tbl_gr.rows[idx].cells[c_idx].width = gr_widths[c_idx]
+                fill_cell(tbl_gr.rows[idx].cells[c_idx], val, size=10)
+
+    if split_by_promotion and (grants_until or grants_since):
+        if grants_until:
+            add_subheading(doc, "I. Until Last Promotion", underline=True, bold=True, space_before=4)
+            render_grants_table(grants_until)
+        if grants_since:
+            add_subheading(doc, "II. Since Last Promotion", underline=True, bold=True, space_before=6)
+            render_grants_table(grants_since)
+    else:
+        combined_grants = grants_until + grants_since + grants_legacy
+        render_grants_table(combined_grants)
 
     # --- COURSES TAUGHT / TEACHING EXPERIENCE ---
     add_section_heading(doc, "COURSES TAUGHT / TEACHING EXPERIENCE", space_before=12)
@@ -506,35 +577,46 @@ def build_english_cv(data: dict[str, Any], output_path: Path):
 
     if split_by_promotion:
         add_section_heading(doc, "I. UNTIL LAST PROMOTION (REFEREED PUBLICATIONS)", space_before=8)
-        add_pub_category(doc, "BOOKS (as author)", until.get("books_author", []))
-        add_pub_category(doc, "BOOKS (as editor)", until.get("books_editor", []))
-        add_pub_category(doc, "CHAPTERS IN BOOKS", until.get("chapters", []))
-        add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (More than 10 pages)", until.get("book_reviews_long", []))
-        add_pub_category(doc, "ARTICLES IN REFEREED JOURNALS", until.get("articles", []))
-        add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (Less than 10 pages)", until.get("book_reviews_short", []))
+        add_pub_category(doc, "BOOKS (as author)", until.get("books_author", []), include_rankings_and_contribution=include_rankings_and_contribution)
+        add_pub_category(doc, "BOOKS (as editor)", until.get("books_editor", []), include_rankings_and_contribution=include_rankings_and_contribution)
+        add_pub_category(doc, "CHAPTERS IN BOOKS", until.get("chapters", []), include_rankings_and_contribution=include_rankings_and_contribution)
+        add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (More than 10 pages)", until.get("book_reviews_long", []), include_rankings_and_contribution=include_rankings_and_contribution)
+        add_pub_category(doc, "ARTICLES IN REFEREED JOURNALS", until.get("articles", []), include_rankings_and_contribution=include_rankings_and_contribution)
+        add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (Less than 10 pages)", until.get("book_reviews_short", []), include_rankings_and_contribution=include_rankings_and_contribution)
 
         add_section_heading(doc, "II. SINCE LAST PROMOTION", space_before=12)
-        add_pub_category(doc, "BOOKS (as author)", since.get("books_author", []), since.get("books_author_accepted", []), starred=True)
-        add_pub_category(doc, "BOOKS (as editor)", since.get("books_editor", []), since.get("books_editor_accepted", []), starred=True)
-        add_pub_category(doc, "CHAPTERS IN BOOKS", since.get("chapters", []), since.get("chapters_accepted", []), starred=True)
-        add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (More than 10 pages)", since.get("book_reviews_long", []))
-        add_pub_category(doc, "ARTICLES IN REFEREED JOURNALS", since.get("articles", []), since.get("articles_accepted", []), starred=True)
-        add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (Less than 10 pages)", since.get("book_reviews_short", []))
+        add_pub_category(doc, "BOOKS (as author)", since.get("books_author", []), since.get("books_author_accepted", []), starred=True, include_rankings_and_contribution=include_rankings_and_contribution)
+        add_pub_category(doc, "BOOKS (as editor)", since.get("books_editor", []), since.get("books_editor_accepted", []), starred=True, include_rankings_and_contribution=include_rankings_and_contribution)
+        add_pub_category(doc, "CHAPTERS IN BOOKS", since.get("chapters", []), since.get("chapters_accepted", []), starred=True, include_rankings_and_contribution=include_rankings_and_contribution)
+        add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (More than 10 pages)", since.get("book_reviews_long", []), include_rankings_and_contribution=include_rankings_and_contribution)
+        add_pub_category(doc, "ARTICLES IN REFEREED JOURNALS", since.get("articles", []), since.get("articles_accepted", []), starred=True, include_rankings_and_contribution=include_rankings_and_contribution)
+        add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (Less than 10 pages)", since.get("book_reviews_short", []), include_rankings_and_contribution=include_rankings_and_contribution)
     else:
         add_section_heading(doc, "I. REFEREED PUBLICATIONS", space_before=8)
-        add_pub_category(doc, "BOOKS (as author)", until.get("books_author", []) + since.get("books_author", []), since.get("books_author_accepted", []), starred=True)
-        add_pub_category(doc, "BOOKS (as editor)", until.get("books_editor", []) + since.get("books_editor", []), since.get("books_editor_accepted", []), starred=True)
-        add_pub_category(doc, "CHAPTERS IN BOOKS", until.get("chapters", []) + since.get("chapters", []), since.get("chapters_accepted", []), starred=True)
-        add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (More than 10 pages)", until.get("book_reviews_long", []) + since.get("book_reviews_long", []))
-        add_pub_category(doc, "ARTICLES IN REFEREED JOURNALS", until.get("articles", []) + since.get("articles", []), since.get("articles_accepted", []), starred=True)
-        add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (Less than 10 pages)", until.get("book_reviews_short", []) + since.get("book_reviews_short", []))
+        add_pub_category(doc, "BOOKS (as author)", until.get("books_author", []) + since.get("books_author", []), since.get("books_author_accepted", []), starred=True, include_rankings_and_contribution=include_rankings_and_contribution)
+        add_pub_category(doc, "BOOKS (as editor)", until.get("books_editor", []) + since.get("books_editor", []), since.get("books_editor_accepted", []), starred=True, include_rankings_and_contribution=include_rankings_and_contribution)
+        add_pub_category(doc, "CHAPTERS IN BOOKS", until.get("chapters", []) + since.get("chapters", []), since.get("chapters_accepted", []), starred=True, include_rankings_and_contribution=include_rankings_and_contribution)
+        add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (More than 10 pages)", until.get("book_reviews_long", []) + since.get("book_reviews_long", []), include_rankings_and_contribution=include_rankings_and_contribution)
+        add_pub_category(doc, "ARTICLES IN REFEREED JOURNALS", until.get("articles", []) + since.get("articles", []), since.get("articles_accepted", []), starred=True, include_rankings_and_contribution=include_rankings_and_contribution)
+        add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (Less than 10 pages)", until.get("book_reviews_short", []) + since.get("book_reviews_short", []), include_rankings_and_contribution=include_rankings_and_contribution)
 
-    add_pub_category(doc, "REVISED AND RESUBMITTED", since.get("revised_and_resubmitted", []))
-    add_pub_category(doc, "Papers submitted for publication", since.get("submitted", []))
+    # R&R is optional and separate; NEVER list Papers in Preparation / Submitted
+    add_pub_category(doc, "REVISED AND RESUBMITTED", since.get("revised_and_resubmitted", []), include_rankings_and_contribution=include_rankings_and_contribution)
 
-    # Non-refereed & Conferences (ALWAYS continuous chronological, no split)
-    add_pub_category(doc, "Non Refereed Publications", pubs.get("non_refereed", []))
-    add_pub_category(doc, "III. PAPERS PRESENTED AT SCIENTIFIC CONFERENCES", pubs.get("conferences", []))
+    add_pub_category(doc, "Non Refereed Publications", pubs.get("non_refereed", []), include_rankings_and_contribution=False)
+
+    # Conferences: split into Until / Since Last Promotion for promotion procedures
+    confs_until = pubs.get("conferences_until_last_promotion", [])
+    confs_since = pubs.get("conferences_since_last_promotion", [])
+    confs_legacy = pubs.get("conferences", [])
+    if split_by_promotion and (confs_until or confs_since):
+        add_section_heading(doc, "III. PAPERS PRESENTED AT SCIENTIFIC CONFERENCES", space_before=12)
+        if confs_until:
+            add_pub_category(doc, "Until Last Promotion", confs_until, include_rankings_and_contribution=False)
+        if confs_since:
+            add_pub_category(doc, "Since Last Promotion", confs_since, include_rankings_and_contribution=False)
+    else:
+        add_pub_category(doc, "III. PAPERS PRESENTED AT SCIENTIFIC CONFERENCES", confs_until + confs_since + confs_legacy, include_rankings_and_contribution=False)
 
     # --- ACADEMIC PROFILE (New Page) ---
     doc.add_page_break()
@@ -555,13 +637,15 @@ def build_english_cv(data: dict[str, Any], output_path: Path):
 
 
 def main():
-    if len(sys.argv) != 3:
-        print("Usage: generate_english_cv.py <candidate_data.json> <output.docx>", file=sys.stderr)
+    args = [a for a in sys.argv[1:] if a != "--no-rankings-and-contribution"]
+    include_rc = "--no-rankings-and-contribution" not in sys.argv[1:]
+    if len(args) != 2:
+        print("Usage: generate_english_cv.py <candidate_data.json> <output.docx> [--no-rankings-and-contribution]", file=sys.stderr)
         sys.exit(1)
-    input_path = Path(sys.argv[1])
-    output_path = Path(sys.argv[2])
+    input_path = Path(args[0])
+    output_path = Path(args[1])
     data = json.loads(input_path.read_text(encoding="utf-8"))
-    build_english_cv(data, output_path)
+    build_english_cv(data, output_path, include_rankings_and_contribution=include_rc)
 
 
 if __name__ == "__main__":

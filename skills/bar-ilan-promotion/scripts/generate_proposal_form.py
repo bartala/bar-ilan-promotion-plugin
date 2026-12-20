@@ -159,17 +159,23 @@ def fill_rtl_cell(
         set_cell_shading(cell, shade)
 
 
-def add_ltr_citation(doc: Document, idx: int, item: Any, require_link: bool = False):
+def add_ltr_citation(doc: Document, idx: int, item: Any):
     if isinstance(item, str):
-        cit = item
+        cit = item.strip()
         url = ""
         manuscript_pages = ""
+        isi_ranking = ""
+        sjr_ranking = ""
         ranking = ""
+        contribution = ""
     else:
         cit = str(item.get("citation", "")).strip()
         url = str(item.get("url", "")).strip()
         manuscript_pages = str(item.get("manuscript_pages", "")).strip()
+        isi_ranking = str(item.get("isi_ranking", "")).strip()
+        sjr_ranking = str(item.get("sjr_ranking", "")).strip()
         ranking = str(item.get("journal_ranking", "")).strip()
+        contribution = str(item.get("contribution", "")).strip()
 
     if not cit:
         return
@@ -178,8 +184,8 @@ def add_ltr_citation(doc: Document, idx: int, item: Any, require_link: bool = Fa
     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
     p.paragraph_format.left_indent = Cm(0.75)
     p.paragraph_format.first_line_indent = Cm(-0.75)
-    p.paragraph_format.space_before = Pt(1)
-    p.paragraph_format.space_after = Pt(3)
+    p.paragraph_format.space_before = Pt(2)
+    p.paragraph_format.space_after = Pt(1)
 
     text = f"{idx}. {cit}"
     if manuscript_pages:
@@ -188,24 +194,56 @@ def add_ltr_citation(doc: Document, idx: int, item: Any, require_link: bool = Fa
     r.font.name = FONT_NAME
     r.font.size = Pt(10)
 
-    if ranking:
-        r_rank = p.add_run(f"  [{ranking}]")
-        r_rank.bold = True
-        r_rank.font.name = FONT_NAME
-        r_rank.font.size = Pt(9.5)
-        r_rank.font.color.rgb = RGBColor(0x1F, 0x4E, 0x79)
-
+    # Source link on a separate line
     if url:
-        r_link = p.add_run(f"  |  Link: {url}")
+        p_url = doc.add_paragraph()
+        p_url.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        p_url.paragraph_format.left_indent = Cm(0.75)
+        p_url.paragraph_format.space_before = Pt(0)
+        p_url.paragraph_format.space_after = Pt(1)
+        r_lbl = p_url.add_run("Link: ")
+        r_lbl.bold = True
+        r_lbl.font.name = FONT_NAME
+        r_lbl.font.size = Pt(9)
+        r_link = p_url.add_run(url)
         r_link.font.name = FONT_NAME
         r_link.font.size = Pt(9)
         r_link.font.color.rgb = RGBColor(0x05, 0x63, 0xC1)
-    elif require_link:
-        r_miss = p.add_run("  |  [Missing source link — add DOI/URL]")
-        r_miss.bold = True
-        r_miss.font.name = FONT_NAME
-        r_miss.font.size = Pt(9)
-        r_miss.font.color.rgb = RGBColor(0xB0, 0x00, 0x20)
+
+    # Journal rankings (ISI + SJR) on a separate line
+    rank_parts = []
+    if isi_ranking:
+        rank_parts.append(f"ISI (Web of Science): {isi_ranking}")
+    if sjr_ranking:
+        rank_parts.append(f"SJR: {sjr_ranking}")
+    if not rank_parts and ranking:
+        rank_parts.append(ranking)
+    if rank_parts:
+        p_rk = doc.add_paragraph()
+        p_rk.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        p_rk.paragraph_format.left_indent = Cm(0.75)
+        p_rk.paragraph_format.space_before = Pt(0)
+        p_rk.paragraph_format.space_after = Pt(1)
+        r_rk = p_rk.add_run("  |  ".join(rank_parts))
+        r_rk.font.name = FONT_NAME
+        r_rk.font.size = Pt(9)
+        r_rk.font.color.rgb = RGBColor(0x1F, 0x4E, 0x79)
+
+    # Contribution (short paragraph) on a separate line for collaborative works
+    if contribution:
+        p_c = doc.add_paragraph()
+        p_c.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        p_c.paragraph_format.left_indent = Cm(0.75)
+        p_c.paragraph_format.space_before = Pt(0)
+        p_c.paragraph_format.space_after = Pt(3)
+        r_cl = p_c.add_run("My contribution: ")
+        r_cl.bold = True
+        r_cl.italic = True
+        r_cl.font.name = FONT_NAME
+        r_cl.font.size = Pt(9.5)
+        r_ct = p_c.add_run(contribution)
+        r_ct.font.name = FONT_NAME
+        r_ct.font.size = Pt(9.5)
 
 
 def count_non_translated(items: list[Any]) -> int:
@@ -264,7 +302,7 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
     is_promo_tenure = proc == "promotion_and_tenure"
     is_promo = proc == "promotion"
 
-    # --- Header Block ---
+    # --- Header Block (no instructional helper text) ---
     add_rtl_p(doc, "טופס הצעה ל:", bold=True, underline=True, size=14, align=WD_ALIGN_PARAGRAPH.CENTER)
     add_rtl_p(
         doc,
@@ -273,10 +311,9 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
         size=12,
         align=WD_ALIGN_PARAGRAPH.CENTER,
     )
-    add_rtl_p(doc, "כחבר סגל באוניברסיטת בר-אילן", bold=True, underline=True, size=13, align=WD_ALIGN_PARAGRAPH.CENTER)
-    add_rtl_p(doc, "(יש לסמן X במשבצת הרלוונטית)", bold=True, size=9, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=8)
+    add_rtl_p(doc, "כחבר סגל באוניברסיטת בר-אילן", bold=True, underline=True, size=13, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=8)
 
-    add_rtl_p(doc, f"תאריך: {meta.get('date_hebrew', '____________')}", size=11)
+    add_rtl_p(doc, f"תאריך: {meta.get('date_hebrew', '')}", size=11)
     add_rtl_p(doc, f"הפקולטה ל – {meta.get('faculty_he', '')}", bold=True, size=11)
     add_rtl_p(doc, f"המחלקה ל – {meta.get('department_he', '')}", bold=True, size=11, space_after=8)
 
@@ -286,28 +323,44 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
     tbl1.alignment = WD_TABLE_ALIGNMENT.CENTER
     set_rtl_table(tbl1)
     set_table_borders(tbl1)
+    scholar_url = str(personal.get("google_scholar_url", "")).strip()
     rows1 = [
         (f"שם המועמד/ת בעברית: {personal.get('name_he', '')}", f"בלועזית: {personal.get('name_en', '')}"),
         (f"טלפון: {personal.get('tel', '')}", f"מס' ת\"ז: {personal.get('id_number', '')}"),
         (f"מקום לידה: {personal.get('place_of_birth_he', '')}", f"תאריך לידה: {personal.get('date_of_birth', '')}"),
-        (f"דואר אלקטרוני: {personal.get('email', '')}", f"תאריך עליה: {personal.get('aliyah_date', '—')}"),
-        (f"כתובת בגוגל סקולר (או אחר): {personal.get('google_scholar_url', '')}", ""),
+        (f"דואר אלקטרוני: {personal.get('email', '')}", f"תאריך עליה: {personal.get('aliyah_date', '')}"),
+        (f"כתובת בגוגל סקולר (או אחר): {scholar_url}", ""),
     ]
     for ri, (c0, c1) in enumerate(rows1):
         if ri == 4:
             merged = tbl1.rows[ri].cells[0].merge(tbl1.rows[ri].cells[1])
-            fill_rtl_cell(merged, c0)
+            # Right-aligned Hebrew label with clean link
+            merged.text = ""
+            p_gs = merged.paragraphs[0]
+            set_rtl_paragraph(p_gs)
+            p_gs.paragraph_format.space_before = Pt(1)
+            p_gs.paragraph_format.space_after = Pt(1)
+            r_lbl = p_gs.add_run("כתובת בגוגל סקולר (או אחר): ")
+            r_lbl.bold = True
+            r_lbl.font.name = FONT_NAME
+            r_lbl.font.size = Pt(10)
+            set_rtl_run(r_lbl)
+            if scholar_url:
+                r_url = p_gs.add_run(scholar_url)
+                r_url.font.name = FONT_NAME
+                r_url.font.size = Pt(9.5)
+                r_url.font.color.rgb = RGBColor(0x05, 0x63, 0xC1)
+            set_cell_padding(merged)
         else:
             tbl1.rows[ri].cells[0].width = Cm(8.3)
             tbl1.rows[ri].cells[1].width = Cm(8.3)
             fill_rtl_cell(tbl1.rows[ri].cells[0], c0)
             fill_rtl_cell(tbl1.rows[ri].cells[1], c1)
 
-    # --- 2. קרבה משפחתית ---
+    # --- 2. קרבה משפחתית (no instructional hint text) ---
     has_rel = bool(personal.get("has_relative_at_biu", False))
     add_rtl_p(doc, "2.  קרבה משפחתית לעובד אוניברסיטה / מתנדב / חבר מוסדות עמותת האוניברסיטה:", bold=True, underline=True, space_before=8)
     add_rtl_p(doc, f"{box(has_rel)} יש          {box(not has_rel)} אין")
-    add_rtl_p(doc, "אם חיובי – חובה למלא את נספח ג' (הגדרת קרבה משפחתית מפורטת בנספח).", size=10)
 
     # --- 3. הדרגה המוצעת ---
     add_rtl_p(
@@ -381,10 +434,11 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
             tbl6.rows[ri].cells[ci].width = w6[ci]
             fill_rtl_cell(tbl6.rows[ri].cells[ci], val)
 
-    # --- 7 & 8. מקומות עבודה ---
+    # --- 7 & 8. מקומות עבודה (clean, no instructions) ---
+    current_pos_he = str(appts.get("current_academic_position_he", "")).strip()
     add_rtl_p(
         doc,
-        f"7.  מקום עבודה נוכחי באקדמיה (דרגה, היקף משרה, מס' שעות עבודה): {appts.get('current_academic_position_he', '—')}",
+        f"7.  מקום עבודה נוכחי באקדמיה: {current_pos_he}",
         bold=False,
         space_before=8,
     )
@@ -393,16 +447,13 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
     if other_pos:
         for op in other_pos:
             add_rtl_p(doc, f"•  {op}", space_after=2)
-    else:
-        add_rtl_p(doc, "אין.", space_after=2)
 
-    # --- 9. הדרכת סטודנטים לתארים מתקדמים ---
+    # --- 9. הדרכת סטודנטים לתארים מתקדמים (no placeholders or instructions) ---
     add_rtl_p(doc, "9.  הדרכת סטודנטים לתארים מתקדמים:", bold=True, underline=True, space_before=8)
 
     def render_he_students(subtitle: str, items: list[dict], year_key: str, year_label: str):
         add_rtl_p(doc, subtitle, bold=True, underline=True, size=10, space_before=4, keep_with_next=True)
         if not items:
-            add_rtl_p(doc, '[להשלמה ע"י המועמד / אין]', size=10)
             return
         t = doc.add_table(rows=1 + len(items), cols=3)
         t.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -416,74 +467,73 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
             vals = (
                 st.get("student_he") or st.get("student_en", ""),
                 str(st.get(year_key, "")),
-                st.get("co_supervisor_he") or st.get("co_supervisor_en", "") or "—",
+                st.get("co_supervisor_he") or st.get("co_supervisor_en", ""),
             )
             for ci, val in enumerate(vals):
                 t.rows[ri].cells[ci].width = ws[ci]
                 fill_rtl_cell(t.rows[ri].cells[ci], val)
 
-    add_rtl_p(doc, "א. שמות תלמידי המוסמך (שהמורה הדריך או מדריך בעבודת המסטר):", bold=True, space_before=4)
+    add_rtl_p(doc, "א. שמות תלמידי המוסמך:", bold=True, space_before=4)
     render_he_students("סטודנטים שסיימו את עבודת המחקר:", sup.get("ma_past", []), "year", "שנת הסיום")
     render_he_students("סטודנטים שטרם סיימו את עבודת המחקר:", sup.get("ma_current", []), "expected_year", "שנת הסיום (צפויה)")
 
-    add_rtl_p(doc, "ב. שמות תלמידי הדוקטור (שהמורה הדריך או מדריך בעבודת הדוקטור):", bold=True, space_before=6)
+    add_rtl_p(doc, "ב. שמות תלמידי הדוקטור:", bold=True, space_before=6)
     render_he_students("סטודנטים שסיימו את עבודת הדוקטורט:", sup.get("phd_past", []), "year", "שנת הסיום")
     render_he_students("סטודנטים שטרם סיימו את עבודת הדוקטורט:", sup.get("phd_current", []), "expected_year", "שנת הסיום (צפויה)")
 
     add_rtl_p(
         doc,
-        "ג. רשימת פרסומים (ספרים ו/או מאמרים) המבוססים על עבודות המוסמך והדוקטור של המודרכים (ללא פרסומים להם שותף המועמד):",
+        "ג. רשימת פרסומים המבוססים על עבודות המוסמך והדוקטור של המודרכים:",
         bold=True,
         space_before=6,
     )
-    solo_pubs = sup.get("student_solo_publications_he", [])
-    if solo_pubs:
-        for sp in solo_pubs:
-            add_rtl_p(doc, f"•  {sp}", size=10)
-    else:
-        add_rtl_p(doc, "אין.", size=10)
+    for sp in sup.get("student_solo_publications_he", []):
+        add_rtl_p(doc, f"•  {sp}", size=10)
 
     add_rtl_p(doc, "ד. שמות מונחים אשר זכו בפרסים יוקרתיים או במלגה יוקרתית לפוסט-דוקטורט:", bold=True, space_before=4)
-    st_awards = sup.get("student_awards_he", [])
-    if st_awards:
-        for sa in st_awards:
-            add_rtl_p(doc, f"•  {sa}", size=10)
-    else:
-        add_rtl_p(doc, "אין.", size=10)
+    for sa in sup.get("student_awards_he", []):
+        add_rtl_p(doc, f"•  {sa}", size=10)
 
     # --- 10. מלגות ופרסים ---
     add_rtl_p(doc, "10.  מלגות ופרסים:", bold=True, underline=True, space_before=8)
-    awards_he = data.get("awards_honors", {}).get("he", []) or data.get("awards_honors", {}).get("en", [])
-    if awards_he:
-        for a in awards_he:
-            add_rtl_p(doc, f"•  {a}", space_after=2)
-    else:
-        add_rtl_p(doc, "אין.")
+    for a in (data.get("awards_honors", {}).get("he", []) or data.get("awards_honors", {}).get("en", [])):
+        add_rtl_p(doc, f"•  {a}", space_after=2)
 
-    # --- 11. מענקי מחקר ---
+    # --- 11. מענקי מחקר (הפרדה עד/מהדרגה האחרונה + החלק שלי באחוזים) ---
     add_rtl_p(doc, "11.  מענקי מחקר:", bold=True, underline=True, space_before=8)
-    grants_awarded = data.get("grants", {}).get("awarded", [])
-    grants_unfunded = data.get("grants", {}).get("unfunded", [])
-    add_rtl_p(doc, "א. הצעות שזכו במענק (שם הקרן ושנת ההגשה):", bold=True)
-    if grants_awarded:
-        for g in grants_awarded:
-            fund = g.get("foundation_he") or g.get("foundation_en", "")
-            yr = g.get("submission_year") or g.get("year", "")
-            amt = g.get("amount", "")
-            role = g.get("role", "")
-            add_rtl_p(doc, f"•  {fund} ({yr}) — {amt} [{role}]", space_after=2)
-    else:
-        add_rtl_p(doc, "אין.")
+    grants_data = data.get("grants", {})
+    grants_until = grants_data.get("until_last_promotion", [])
+    grants_since = grants_data.get("since_last_promotion", [])
+    grants_legacy = grants_data.get("awarded", [])
+    grants_unfunded = grants_data.get("unfunded", [])
+    split_by_promotion = proc in ("promotion", "promotion_and_tenure")
 
-    add_rtl_p(doc, "ב. הצעות שהוגשו אך לא זכו במימון (שם הקרן ושנת ההגשה):", bold=True, space_before=4)
-    if grants_unfunded:
-        for g in grants_unfunded:
-            fund = g.get("foundation_he", "")
-            yr = g.get("submission_year", "")
-            role = g.get("role", "")
-            add_rtl_p(doc, f"•  {fund} ({yr}) [{role}]", space_after=2)
+    def format_he_grant(g: dict[str, Any]) -> str:
+        fund = g.get("foundation_he") or g.get("foundation_en", "")
+        yr = g.get("submission_year") or g.get("year", "")
+        amt = str(g.get("amount", "")).strip()
+        pi_info = str(g.get("pi_and_partners", "") or g.get("role", "")).strip()
+        share = str(g.get("my_share_percent", "")).strip()
+        parts = [p for p in (f"{fund} ({yr})" if yr else fund, amt, pi_info, f"החלק שלי: {share}" if share else "") if p]
+        return " | ".join(parts)
+
+    add_rtl_p(doc, "א. הצעות שזכו במענק:", bold=True)
+    if split_by_promotion and (grants_until or grants_since):
+        if grants_until:
+            add_rtl_p(doc, "עד הדרגה האחרונה:", bold=True, underline=True, size=10, space_before=2)
+            for g in grants_until:
+                add_rtl_p(doc, f"•  {format_he_grant(g)}", space_after=2)
+        if grants_since:
+            add_rtl_p(doc, "מהדרגה האחרונה:", bold=True, underline=True, size=10, space_before=4)
+            for g in grants_since:
+                add_rtl_p(doc, f"•  {format_he_grant(g)}", space_after=2)
     else:
-        add_rtl_p(doc, "אין.")
+        for g in grants_until + grants_since + grants_legacy:
+            add_rtl_p(doc, f"•  {format_he_grant(g)}", space_after=2)
+
+    add_rtl_p(doc, "ב. הצעות שהוגשו אך לא זכו במימון:", bold=True, space_before=4)
+    for g in grants_unfunded:
+        add_rtl_p(doc, f"•  {format_he_grant(g)}", space_after=2)
 
     # --- 12-15 ---
     for num, title, key in (
@@ -493,43 +543,33 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
         ("15", "מידע נוסף:", "additional_information"),
     ):
         add_rtl_p(doc, f"{num}.  {title}", bold=True, underline=True, space_before=6)
-        items = data.get(key, {}).get("he", []) or data.get(key, {}).get("en", [])
-        if items:
-            for it in items:
-                add_rtl_p(doc, f"•  {it}", space_after=2)
-        else:
-            add_rtl_p(doc, "אין.")
+        for it in (data.get(key, {}).get("he", []) or data.get(key, {}).get("en", [])):
+            add_rtl_p(doc, f"•  {it}", space_after=2)
 
-    # --- 16. חיוניות למחלקה (ימולא ע"י הרמ"ח) ---
-    add_rtl_p(
-        doc,
-        '16.  חיוניות למחלקה: (ימולא ע"י הרמ"ח — חובה למלא סעיף זה)',
-        bold=True,
-        underline=True,
-        color=RGBColor(0xB0, 0x00, 0x20),
-        space_before=8,
-        keep_with_next=True,
-    )
+    # --- 16. חיוניות למחלקה + חתימת רמ"ח מיד לאחר סעיף 16 ---
+    add_rtl_p(doc, "16.  חיוניות למחלקה:", bold=True, underline=True, space_before=8, keep_with_next=True)
     tbl16 = doc.add_table(rows=1, cols=1)
     tbl16.alignment = WD_TABLE_ALIGNMENT.CENTER
     set_rtl_table(tbl16)
-    set_table_borders(tbl16, color="B00020")
+    set_table_borders(tbl16)
     tbl16.rows[0].cells[0].width = Cm(16.6)
-    fill_rtl_cell(
-        tbl16.rows[0].cells[0],
-        '[למילוי ע"י ראש המחלקה: התייחסות למקומו של המועמד במחלקה מהיבט המינהלי, המחקרי וההוראתי. יש לציין במפורש את רמת ההוראה של המועמד בהתאם למשובי ההוראה.]',
-        size=10,
-        shade="FFF5F5",
+    fill_rtl_cell(tbl16.rows[0].cells[0], "\n\n\n\n", size=10)
+
+    # Department Chair Signature immediately after Section 16 (NOT at the end of the CV!)
+    add_rtl_p(
+        doc,
+        "תאריך: _______________          חתימת ראש המחלקה: _______________________          (שם ברור)",
+        bold=True,
+        space_before=14,
+        space_after=8,
     )
 
     # --- 17. רשימת פרסומים ---
     doc.add_page_break()
-    add_rtl_p(doc, "17.  רשימת פרסומים למינוי חדש / העלאה בדרגה", bold=True, underline=True, size=13, align=WD_ALIGN_PARAGRAPH.CENTER)
-    add_rtl_p(doc, "לכל מאמר יש להוסיף את הקישור למקור (DOI / URL).", bold=True, size=10, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=6)
+    add_rtl_p(doc, "17.  רשימת פרסומים", bold=True, underline=True, size=13, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=6)
 
     until = pubs.get("until_last_promotion", {})
     since = pubs.get("since_last_promotion", {})
-    split_by_promotion = proc in ("promotion", "promotion_and_tenure")
 
     def render_pub_block(block_title: str, source: dict[str, Any], include_accepted: bool = False):
         if block_title:
@@ -537,9 +577,9 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
         cats = [
             ("ספרים (מחבר) / Books (as author)", source.get("books_author", []), source.get("books_author_accepted", []) if include_accepted else []),
             ("ספרים (עורך) / Books (as editor)", source.get("books_editor", []), source.get("books_editor_accepted", []) if include_accepted else []),
-            ("מאמרים ופרקים בספרים / Articles and Chapters in Books", source.get("chapters", []), source.get("chapters_accepted", []) if include_accepted else []),
-            ("מאמרים בכתבי עת / Articles in periodicals", source.get("articles", []), source.get("articles_accepted", []) if include_accepted else []),
-            ("בקורת ספרים בכתבי עת / Reviews of Books in periodicals", source.get("book_reviews_long", []) + source.get("book_reviews_short", []), []),
+            ("פרקים בספרים / Chapters in Books", source.get("chapters", []), source.get("chapters_accepted", []) if include_accepted else []),
+            ("מאמרים בכתבי עת / Articles in Refereed Journals", source.get("articles", []), source.get("articles_accepted", []) if include_accepted else []),
+            ("בקורת ספרים בכתבי עת / Reviews of Books in Periodicals", source.get("book_reviews_long", []) + source.get("book_reviews_short", []), []),
         ]
         for label, published, accepted in cats:
             if not published and not accepted:
@@ -547,18 +587,18 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
             add_rtl_p(doc, label, bold=True, underline=True, size=11, space_before=6, keep_with_next=True)
             idx = 1
             for item in published:
-                add_ltr_citation(doc, idx, item, require_link=True)
+                add_ltr_citation(doc, idx, item)
                 idx += 1
             if accepted:
-                add_rtl_p(doc, "ספרים ומאמרים שהתקבלו לפרסום** / ACCEPTED FOR PUBLICATION (יש לצרף אישור קבלה ומספר עמודי כתב היד):", bold=True, size=10, space_before=3)
+                add_rtl_p(doc, "התקבל לפרסום / ACCEPTED FOR PUBLICATION:", bold=True, size=10, space_before=3)
                 for item in accepted:
-                    add_ltr_citation(doc, idx, item, require_link=False)
+                    add_ltr_citation(doc, idx, item)
                     idx += 1
 
     add_rtl_p(doc, "א. פרסומים שפיטים / Refereed Publications", bold=True, underline=True, size=12, space_before=6)
     if split_by_promotion:
         render_pub_block("עד הדרגה האחרונה (Until Last Promotion)", until, include_accepted=False)
-        render_pub_block("לאחר הדרגה האחרונה (Since Last Promotion)", since, include_accepted=True)
+        render_pub_block("מהדרגה האחרונה (Since Last Promotion)", since, include_accepted=True)
     else:
         combined = {
             "books_author": until.get("books_author", []) + since.get("books_author", []),
@@ -574,14 +614,10 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
         }
         render_pub_block("", combined, include_accepted=True)
 
+    # R&R is optional and separate; NEVER include Papers in Preparation / Submitted
     if since.get("revised_and_resubmitted"):
         add_rtl_p(doc, "בבחינה חוזרת / REVISED AND RESUBMITTED", bold=True, underline=True, size=11, space_before=6)
         for idx, item in enumerate(since.get("revised_and_resubmitted", []), start=1):
-            add_ltr_citation(doc, idx, item)
-
-    if since.get("submitted"):
-        add_rtl_p(doc, "מאמרים שהוגשו לפרסום / Submitted for publication", bold=True, underline=True, size=11, space_before=6)
-        for idx, item in enumerate(since.get("submitted", []), start=1):
             add_ltr_citation(doc, idx, item)
 
     if pubs.get("non_refereed"):
@@ -589,15 +625,28 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
         for idx, item in enumerate(pubs.get("non_refereed", []), start=1):
             add_ltr_citation(doc, idx, item)
 
-    if pubs.get("conferences"):
+    confs_until = pubs.get("conferences_until_last_promotion", [])
+    confs_since = pubs.get("conferences_since_last_promotion", [])
+    confs_legacy = pubs.get("conferences", [])
+    if confs_until or confs_since or confs_legacy:
         add_rtl_p(doc, "ג. הרצאות בכנסים מדעיים / PAPERS PRESENTED AT SCIENTIFIC CONFERENCES", bold=True, underline=True, size=12, space_before=8)
-        for idx, item in enumerate(pubs.get("conferences", []), start=1):
-            add_ltr_citation(doc, idx, item)
+        if split_by_promotion and (confs_until or confs_since):
+            if confs_until:
+                add_rtl_p(doc, "עד הדרגה האחרונה (Until Last Promotion)", bold=True, underline=True, size=11, space_before=4)
+                for idx, item in enumerate(confs_until, start=1):
+                    add_ltr_citation(doc, idx, item)
+            if confs_since:
+                add_rtl_p(doc, "מהדרגה האחרונה (Since Last Promotion)", bold=True, underline=True, size=11, space_before=4)
+                for idx, item in enumerate(confs_since, start=1):
+                    add_ltr_citation(doc, idx, item)
+        else:
+            for idx, item in enumerate(confs_until + confs_since + confs_legacy, start=1):
+                add_ltr_citation(doc, idx, item)
 
-    # --- 18. פרופיל אקדמי (במינוי חדש בלבד) ---
-    prof_he = data.get("academic_profile_he", {})
-    if is_new or prof_he.get("paragraphs"):
-        add_rtl_p(doc, "18.  פרופיל אקדמי (במינוי חדש בלבד, עד שני עמודים):", bold=True, underline=True, space_before=10)
+    # --- 18. פרופיל אקדמי — למינוי חדש בלבד (מוסר בהליך קידום!) ---
+    if is_new:
+        prof_he = data.get("academic_profile_he", {})
+        add_rtl_p(doc, "18.  פרופיל אקדמי:", bold=True, underline=True, space_before=10)
         for para in prof_he.get("paragraphs", []):
             add_rtl_p(doc, para, space_after=4)
         if prof_he.get("future_plans_paragraph"):
@@ -658,73 +707,115 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
             align = WD_ALIGN_PARAGRAPH.CENTER if ci >= 2 else None
             fill_rtl_cell(tbl_s1.rows[ri].cells[ci], val, bold=(is_total or ci == 0), align=align, shade=shade)
 
-    # ב. הרצאות בכנסים וימי עיון
+    # ב. הרצאות בכנסים וימי עיון (הפרדה עד/מהדרגה האחרונה)
     add_rtl_p(doc, "ב. הרצאות בכנסים וימי עיון", bold=True, size=11, space_before=8, keep_with_next=True)
-    conf_counts = {
-        ("international", "israel"): 0,
-        ("international", "abroad"): 0,
-        ("lecture", "israel"): 0,
-        ("lecture", "abroad"): 0,
-        ("poster_other", "israel"): 0,
-        ("poster_other", "abroad"): 0,
-    }
-    for c in pubs.get("conferences", []):
-        if isinstance(c, dict):
-            cat = c.get("category", "lecture")
-            loc = c.get("location", "abroad")
-            if (cat, loc) in conf_counts:
-                conf_counts[(cat, loc)] += 1
+
+    def tally_confs(clist: list[Any]) -> dict[tuple[str, str], int]:
+        counts = {
+            ("international", "israel"): 0,
+            ("international", "abroad"): 0,
+            ("lecture", "israel"): 0,
+            ("lecture", "abroad"): 0,
+            ("poster_other", "israel"): 0,
+            ("poster_other", "abroad"): 0,
+        }
+        for c in clist:
+            if isinstance(c, dict):
+                cat = c.get("category", "lecture")
+                loc = c.get("location", "abroad")
+                if (cat, loc) in counts:
+                    counts[(cat, loc)] += 1
+        return counts
+
+    c_until = tally_confs(confs_until)
+    c_since = tally_confs(confs_since + confs_legacy)
 
     conf_rows = [
-        ("כנסים בינלאומיים", "בארץ", conf_counts[("international", "israel")]),
-        ("", 'בחו"ל', conf_counts[("international", "abroad")]),
-        ("הרצאות", "בארץ", conf_counts[("lecture", "israel")]),
-        ("", 'בחו"ל', conf_counts[("lecture", "abroad")]),
-        ("פוסטרים ואחרים", "בארץ", conf_counts[("poster_other", "israel")]),
-        ("", 'בחו"ל', conf_counts[("poster_other", "abroad")]),
+        ("כנסים בינלאומיים", "בארץ", c_since[("international", "israel")], c_until[("international", "israel")] + c_since[("international", "israel")]),
+        ("", 'בחו"ל', c_since[("international", "abroad")], c_until[("international", "abroad")] + c_since[("international", "abroad")]),
+        ("הרצאות", "בארץ", c_since[("lecture", "israel")], c_until[("lecture", "israel")] + c_since[("lecture", "israel")]),
+        ("", 'בחו"ל', c_since[("lecture", "abroad")], c_until[("lecture", "abroad")] + c_since[("lecture", "abroad")]),
+        ("פוסטרים ואחרים", "בארץ", c_since[("poster_other", "israel")], c_until[("poster_other", "israel")] + c_since[("poster_other", "israel")]),
+        ("", 'בחו"ל', c_since[("poster_other", "abroad")], c_until[("poster_other", "abroad")] + c_since[("poster_other", "abroad")]),
     ]
-    tbl_s2 = doc.add_table(rows=len(conf_rows), cols=3)
+    tbl_s2 = doc.add_table(rows=1 + len(conf_rows), cols=4)
     tbl_s2.alignment = WD_TABLE_ALIGNMENT.CENTER
     set_rtl_table(tbl_s2)
     set_table_borders(tbl_s2)
-    ws2 = (Cm(5.0), Cm(4.0), Cm(7.6))
-    for ri, (c0, c1, c2) in enumerate(conf_rows):
-        for ci, val in enumerate((c0, c1, str(c2))):
+    ws2 = (Cm(4.4), Cm(3.2), Cm(4.5), Cm(4.5))
+    for ci, h in enumerate(("", "", "מהדרגה האחרונה", 'סה"כ בכל הדרגות')):
+        tbl_s2.rows[0].cells[ci].width = ws2[ci]
+        fill_rtl_cell(tbl_s2.rows[0].cells[ci], h, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, shade="EDEDED")
+    for ri, (c0, c1, c2, c3) in enumerate(conf_rows, start=1):
+        for ci, val in enumerate((c0, c1, str(c2), str(c3))):
             tbl_s2.rows[ri].cells[ci].width = ws2[ci]
-            fill_rtl_cell(tbl_s2.rows[ri].cells[ci], val, bold=(ci == 0), align=WD_ALIGN_PARAGRAPH.CENTER if ci == 2 else None)
+            fill_rtl_cell(tbl_s2.rows[ri].cells[ci], val, bold=(ci == 0), align=WD_ALIGN_PARAGRAPH.CENTER if ci >= 2 else None)
 
-    # ג. מענקי מחקר
+    # ג. מענקי מחקר (הפרדה עד/מהדרגה האחרונה + החלק שלי %)
     add_rtl_p(doc, "ג. מענקי מחקר", bold=True, size=11, space_before=8, keep_with_next=True)
-    tbl_s3 = doc.add_table(rows=2 + max(len(grants_awarded), 1) + 1 + max(len(grants_unfunded), 1), cols=4)
+    gr_until_rows = grants_until
+    gr_since_rows = grants_since + grants_legacy
+    total_gr_rows = (
+        2
+        + (1 + max(len(gr_until_rows), 1) if split_by_promotion and gr_until_rows else 0)
+        + (1 + max(len(gr_since_rows), 1) if split_by_promotion and gr_since_rows else max(len(gr_until_rows + gr_since_rows), 1))
+        + 1
+        + max(len(grants_unfunded), 1)
+    )
+    tbl_s3 = doc.add_table(rows=total_gr_rows, cols=5)
     tbl_s3.alignment = WD_TABLE_ALIGNMENT.CENTER
     set_rtl_table(tbl_s3)
     set_table_borders(tbl_s3)
-    ws3 = (Cm(3.6), Cm(6.4), Cm(3.3), Cm(3.3))
+    ws3 = (Cm(2.7), Cm(4.9), Cm(2.4), Cm(3.9), Cm(2.7))
 
-    m0 = tbl_s3.rows[0].cells[0].merge(tbl_s3.rows[0].cells[3])
+    m0 = tbl_s3.rows[0].cells[0].merge(tbl_s3.rows[0].cells[4])
     fill_rtl_cell(m0, "זכיות", bold=True, shade="EDEDED")
-    for ci, h in enumerate(("סכום", "שם הקרן", "תאריך", "לבד/PI")):
+    for ci, h in enumerate(("סכום", "שם הקרן", "תאריך", "PI / שותפים", "החלק שלי (%)")):
         tbl_s3.rows[1].cells[ci].width = ws3[ci]
         fill_rtl_cell(tbl_s3.rows[1].cells[ci], h, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, shade="F7F7F7")
 
     ri = 2
-    for g in grants_awarded:
-        vals = (g.get("amount", ""), g.get("foundation_he") or g.get("foundation_en", ""), g.get("submission_year") or g.get("year", ""), g.get("role", ""))
-        for ci, val in enumerate(vals):
-            tbl_s3.rows[ri].cells[ci].width = ws3[ci]
-            fill_rtl_cell(tbl_s3.rows[ri].cells[ci], val)
-        ri += 1
-    if not grants_awarded:
-        ri += 1
 
-    m_un = tbl_s3.rows[ri].cells[0].merge(tbl_s3.rows[ri].cells[3])
+    def write_grant_row(r_idx: int, g: dict[str, Any]):
+        vals = (
+            str(g.get("amount", "")),
+            str(g.get("foundation_he") or g.get("foundation_en", "")),
+            str(g.get("submission_year") or g.get("year", "")),
+            str(g.get("pi_and_partners", "") or g.get("role", "")),
+            str(g.get("my_share_percent", "")),
+        )
+        for ci, val in enumerate(vals):
+            tbl_s3.rows[r_idx].cells[ci].width = ws3[ci]
+            fill_rtl_cell(tbl_s3.rows[r_idx].cells[ci], val, align=WD_ALIGN_PARAGRAPH.CENTER if ci == 4 else None)
+
+    if split_by_promotion and (gr_until_rows or gr_since_rows):
+        if gr_until_rows:
+            mu = tbl_s3.rows[ri].cells[0].merge(tbl_s3.rows[ri].cells[4])
+            fill_rtl_cell(mu, "עד הדרגה האחרונה", bold=True, shade="F7F7F7")
+            ri += 1
+            for g in gr_until_rows:
+                write_grant_row(ri, g)
+                ri += 1
+        if gr_since_rows:
+            ms = tbl_s3.rows[ri].cells[0].merge(tbl_s3.rows[ri].cells[4])
+            fill_rtl_cell(ms, "מהדרגה האחרונה", bold=True, shade="F7F7F7")
+            ri += 1
+            for g in gr_since_rows:
+                write_grant_row(ri, g)
+                ri += 1
+    else:
+        combined_gr = gr_until_rows + gr_since_rows
+        for g in combined_gr:
+            write_grant_row(ri, g)
+            ri += 1
+        if not combined_gr:
+            ri += 1
+
+    m_un = tbl_s3.rows[ri].cells[0].merge(tbl_s3.rows[ri].cells[4])
     fill_rtl_cell(m_un, "הגשות ללא זכיה", bold=True, shade="EDEDED")
     ri += 1
     for g in grants_unfunded:
-        vals = (g.get("amount", ""), g.get("foundation_he", ""), g.get("submission_year", ""), g.get("role", ""))
-        for ci, val in enumerate(vals):
-            tbl_s3.rows[ri].cells[ci].width = ws3[ci]
-            fill_rtl_cell(tbl_s3.rows[ri].cells[ci], val)
+        write_grant_row(ri, g)
         ri += 1
 
     # ד. הנחיה של סטודנטים לתארים מתקדמים
@@ -750,13 +841,12 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
     for ci, val in enumerate((ma_done + ma_cur, phd_done + phd_cur, ma_cur, phd_cur, ma_done, phd_done)):
         fill_rtl_cell(tbl_s4.rows[2].cells[ci], str(val), align=WD_ALIGN_PARAGRAPH.CENTER)
 
-    # ה. משובי הוראה (ימולא ע"י הרמ"ח)
+    # ה. משובי הוראה
     add_rtl_p(
         doc,
-        'ה. משובי הוראה (ימולא ע"י הרמ"ח)',
+        "ה. משובי הוראה",
         bold=True,
         size=11,
-        color=RGBColor(0xB0, 0x00, 0x20),
         space_before=8,
         keep_with_next=True,
     )
@@ -768,15 +858,6 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
     fill_rtl_cell(tbl_s5.rows[0].cells[1], "ממוצע משובי הוראה", bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, shade="EDEDED")
     fill_rtl_cell(tbl_s5.rows[1].cells[0], "", align=WD_ALIGN_PARAGRAPH.CENTER)
     fill_rtl_cell(tbl_s5.rows[1].cells[1], "", align=WD_ALIGN_PARAGRAPH.CENTER)
-
-    # Signatures
-    add_rtl_p(
-        doc,
-        "תאריך: _______________          חתימת ראש המחלקה: _______________________          (שם ברור)",
-        bold=True,
-        space_before=16,
-    )
-    add_rtl_p(doc, "(על התאריך להיות סמוך לדיון בוועדת המינויים)", size=9)
 
     # --- Conditional Appendices ---
     if meta.get("track") == "parallel_teaching":

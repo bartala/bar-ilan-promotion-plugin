@@ -2,15 +2,18 @@
 
 This reference documents the exact structure, fields, rules, and appendices of the **Bar-Ilan University Proposal Form** (`טופס הצעה ל: מינוי חדש / העלאה בדרגה + קביעות / העלאה בדרגה`) submitted to the Appointments Committee (ועדת המינויים) at the start of the procedure.
 
-## Document Setup
-- **Direction**: Full Right-to-Left (RTL) Hebrew document (`bidi` on all paragraphs and tables).
-- **Paper size**: A4, Times New Roman / David / Arial (11–12pt).
+## Document Setup & Cleanliness Rules
+- **Direction**: Full Right-to-Left (RTL) Hebrew document (`w:bidi="1"` on section, paragraphs, and tables; omit `w:jc="right"` on bidi paragraphs so Word/Pages align visually to the RIGHT).
+- **Running Header (every page)**: Date (**Month + Year**) and candidate name **with title (`ד"ר` / `פרופ'`)**.
+- **Page 1 Date**: **Full date** (day, month, year) matching submission to the Faculty.
+- **Paper size**: A4, Arial / David (10–12pt).
+- **NO instructions inside the generated form**: Remove all template instructions and parenthetical hints from the output (e.g., remove `(יש לסמן X במשבצת הרלוונטית)`, `אם חיובי – חובה למלא את נספח ג'...`, `(שהמורה הדריך או מדריך...)`, `(ללא פרסומים להם שותף המועמד)`, `(שם הקרן ושנת ההגשה)`, `(דרגה, היקף משרה, מס' שעות עבודה)`, etc.).
+- **NO placeholders**: Never insert `[להשלים...]`, `[להשלים חודש מדויק]`, `[To be filled...]`, or sample filler text. If a value is missing, leave the cell/line **blank** (and ask the user beforehand).
 - **Header Block**:
   - Centered Bold Underlined: `טופס הצעה ל:`
   - Checkboxes (mark `☒` on the relevant option, `☐` on others):
     - `מינוי חדש` | `העלאה בדרגה + קביעות` | `העלאה בדרגה`
   - `כחבר סגל באוניברסיטת בר-אילן`
-  - `(יש לסמן X במשבצת הרלוונטית)`
   - `תאריך: <DD/MM/YYYY>`
   - `הפקולטה ל – <שם הפקולטה>`
   - `המחלקה ל – <שם המחלקה>`
@@ -21,11 +24,11 @@ This reference documents the exact structure, fields, rules, and appendices of t
    - שם המועמד/ת בעברית | בלועזית
    - טלפון | מס' ת"ז
    - מקום לידה | תאריך לידה
-   - דואר אלקטרוני | תאריך עליה (אם רלוונטי)
-   - כתובת בגוגל סקולר (או אחר)
+   - דואר אלקטרוני | תאריך עליה
+   - כתובת בגוגל סקולר (או אחר) — **right-aligned** (`RTL` label + link value, no placeholder text if empty).
 2. **קרבה משפחתית לעובד אוניברסיטה / מתנדב / חבר מוסדות עמותת האוניברסיטה**:
    - `☐ יש` / `☐ אין`
-   - **Rule**: If positive (`יש`), **Appendix C (`נספח ג'`) is mandatory**.
+   - **Rule**: Do **not** print the instruction sentence inside the form. If positive (`יש`), attach **Appendix C (`נספח ג'`)** signed. If negative (`אין`), no Appendix C is needed.
 3. **פרטי המינוי/הקידום המוצע**:
    - הדרגה המוצעת | היקף המשרה | שנת הלימודים
    - קביעות: `☐ אין` | `☐ יש. אם כן, ממתי: ___`
@@ -50,51 +53,38 @@ This reference documents the exact structure, fields, rules, and appendices of t
    - **ד. שמות מונחים אשר זכו בפרסים יוקרתיים או במלגה יוקרתית לפוסט-דוקטורט**.
 10. **מלגות ופרסים** (שמות המלגות/פרסים ושנות הזכייה).
 11. **מענקי מחקר**:
-    - **א. הצעות שזכו במענק** (שם הקרן ושנת ההגשה; מומלץ לציין גם סכום ותפקיד PI/Co-PI).
-    - **ב. הצעות שהוגשו אך לא זכו במימון** (שם הקרן ושנת ההגשה).
+    - **Separate into `עד הדרגה האחרונה` and `מהדרגה האחרונה`** (for promotion procedures).
+    - **א. הצעות שזכו במענק**: For each grant include foundation name, year, total amount, **PI & partners** (or solo), and candidate's share **in percentage (`%`)** labeled **`החלק שלי`** (e.g., `החלק שלי: 50%` — **NOT** monetary split).
+    - **ב. הצעות שהוגשו אך לא זכו במימון**: Included in the **Hebrew Proposal Form only** (not in the English CV).
 12. **ארגון כנסים מדעיים**.
 13. **ניסיון מקצועי אחר (תפקידים ציבוריים)**.
 14. **תחומי התמחות מדעיים**.
 15. **מידע נוסף**.
-16. **חיוניות למחלקה — (ימולא ע"י הרמ"ח)**:
-    - Leave a clearly marked placeholder box for the Department Chair (ראש המחלקה): התייחסות למקומו של המועמד במחלקה מהיבט מינהלי, מחקרי והוראתי, כולל התייחסות מפורשת לרמת ההוראה בהתאם למשובי ההוראה.
-17. **רשימת פרסומים — לכל מאמר יש להוסיף את הקישור למקור (DOI/URL)**:
-    - Bilingual category headers as in the official form:
-      - **א. פרסומים שפיטים (`Refereed Publications`)**:
-        - ספרים (מחבר) / `Books (as author)`
-        - ספרים (עורך) / `Books (as editor)`
-        - מאמרים ופרקים בספרים / `Articles and Chapters in Books`
-        - מאמרים בכתבי עת / `Articles in periodicals`
-        - ספרים ומאמרים שהתקבלו לפרסום** / `ACCEPTED FOR PUBLICATION` (**must attach acceptance letter & state manuscript page count)
-        - בקורת ספרים בכתבי עת / `Reviews of Books in periodicals`
-      - **ב. פרסומים שאינם שפיטים (`non-refereed publications`)**
-      - **ג. הרצאות בכנסים מדעיים (`PAPERS PRESENTED AT SCIENTIFIC CONFERENCES`)**
-    - **Rules**:
-      - For **העלאה בדרגה**: MUST separate into **עד הדרגה האחרונה** and **לאחר הדרגה האחרונה**.
-      - For **ועדה למתן קביעות בלבד**: list all refereed books/articles **without** splitting before/after last rank.
-      - Include exact venues, publishers, page counts, and **source link (DOI/URL)** for every article.
-      - `submitted` papers: report venue and submission date.
-      - `in preparation` (`בהכנה`): note that status update will be required at end of process.
-      - Translated articles (`מאמר מתורגם`): additional information only; **do NOT include in publication counts**.
-18. **פרופיל אקדמי — במינוי חדש בלבד, עד שני עמודים**:
-    - Present research work to date, evaluate the most important works and their scientific contribution, and present future research plans in a separate section. (For promotion, the Academic Profile is placed in the English CV instead.)
+16. **חיוניות למחלקה** (למילוי ע"י ראש המחלקה — להשאיר שטח נקי ללא טקסט הוראות).
+    - **Signature Block (`חתימת ראש המחלקה`) MUST appear immediately after Section 16** — **NOT** at the end of the CV / summary tables!
+17. **רשימת פרסומים**:
+    - **Mandatory separation (for promotion)**: Separate into **`עד הדרגה האחרונה`** and **`מהדרגה האחרונה`** for ALL refereed categories (**books, edited books, chapters in books, articles, book reviews**), **grants**, and **conferences** (`הרצאות בכנסים מדעיים`).
+    - **Order**: Oldest to newest (`מהישן לחדש`).
+    - **Numbering**: Each category restarts at `1`; **`ACCEPTED FOR PUBLICATION`** continues the numbering of its parent category.
+    - **Books & Chapters**: Books must state total page count; Chapters in books must state page range (`pp. X-Y`).
+    - **Hebrew publications**: List in English with **`(HEB)`** in parentheses at the end.
+    - **Source link**: Place a working **DOI / URL** under each publication.
+    - **Journal rankings (separate line under each journal article)**:
+      - **ISI (Web of Science)**: Impact Factor, Category, Rank/Total (e.g., `4/200`), Quartile (`Q1`–`Q4`).
+      - **SJR**: Category, Rank/Total (e.g., `4/200`), Quartile (`Q1`–`Q4`).
+    - **My contribution (`תרומה`)**: Short paragraph on a separate line for collaborative works.
+    - **Accepted / In Press / Forthcoming**: Attach single-page acceptance letter (with publication noted at top) or provide DOI (replaces acceptance letter).
+    - **R&R (`בבחינה חוזרת`)**: Optional, separate section (must report final status at end of procedure).
+    - **Do NOT include `Papers in Preparation` or `Papers submitted for publication`** (`אין לכתוב פרסומים בהכנה/הגשה`).
+    - Translated articles (`מאמר מתורגם`): additional information only; **do NOT include in publication counts**.
+18. **פרופיל אקדמי — במינוי חדש בלבד (עד שני עמודים)**:
+    - **OMIT Section 18 entirely for promotion procedures!** (For promotions, the Academic Profile is included in the English CV only.)
 19. **טופס ריכוז ההישגים האקדמיים** (New Page — Quantitative Summary Tables):
-    - **א. פרסומים** (`קטגוריה` | `תת-קטגוריה` | `פרסומים מהדרגה הקודמת` | `סה"כ פרסומים בכל הדרגות`):
-      - ספרים: `ספרים`, `ספרים כעורך`, `פרקים בספרים`, `סה"כ`
-      - מאמרים: `מחבר יחיד`, `מחבר ראשון או ראשי`, `שותף מלא`, `אחר`, `סה"כ`
-      - `סה"כ פרסומים`
-    - **ב. הרצאות בכנסים וימי עיון**:
-      - כנסים בינלאומיים: `בארץ` / `בחו"ל`
-      - הרצאות: `בארץ` / `בחו"ל`
-      - פוסטרים ואחרים: `בארץ` / `בחו"ל`
-    - **ג. מענקי מחקר**:
-      - `זכיות` (`סכום` | `שם הקרן` | `תאריך` | `לבד/PI`)
-      - `הגשות ללא זכיה` (`סכום` | `שם הקרן` | `תאריך` | `לבד/PI`)
-    - **ד. הנחיה של סטודנטים לתארים מתקדמים**:
-      - `סה"כ` (`מ.א.` | `דוקט'`) | `בכתיבה` (`מ.א.` | `דוקט'`) | `סיימו` (`מ.א.` | `דוקט'`)
-    - **ה. משובי הוראה (ימולא ע"י הרמ"ח)**:
-      - `גודל כיתה ממוצע` | `ממוצע משובי הוראה` (leave blank for Department Chair).
-- **Signature Block**: `תאריך (סמוך לדיון בוועדת המינויים)` | `חתימת ראש המחלקה` | `(שם ברור)`
+    - **א. פרסומים** (`קטגוריה` | `תת-קטגוריה` | `פרסומים מהדרגה הקודמת` | `סה"כ פרסומים בכל הדרגות`)
+    - **ב. הרצאות בכנסים וימי עיון**: Separate **`עד הדרגה האחרונה`** and **`מהדרגה האחרונה`** (plus `סה"כ`).
+    - **ג. מענקי מחקר**: Separate **`עד הדרגה האחרונה`** and **`מהדרגה האחרונה`** for **`זכיות`** (with columns: `סכום` | `שם הקרן` | `תאריך` | `PI / שותפים` | **`החלק שלי (%)`**), plus **`הגשות ללא זכיה`**.
+    - **ד. הנחיה של סטודנטים לתארים מתקדמים**: `סה"כ` (`מ.א.` | `דוקט'`) | `בכתיבה` (`מ.א.` | `דוקט'`) | `סיימו` (`מ.א.` | `דוקט'`).
+    - **ה. משובי הוראה**: `גודל כיתה ממוצע` | `ממוצע משובי הוראה` (leave blank for Department Chair).
 
 ## Conditional Appendices
 - **נספח א' (מיועד למסלול המקביל — המורים)**: שאלון על טיב ההוראה ופעילות אקדמית (למילוי ע"י ראש המחלקה). Include **only** if candidate is on the parallel/teaching track (`מסלול המורים`).
