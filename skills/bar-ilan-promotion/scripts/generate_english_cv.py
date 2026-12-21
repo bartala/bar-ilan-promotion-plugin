@@ -94,12 +94,41 @@ def configure_header(header, left_text: str, right_text: str):
     r_right.font.size = Pt(11)
 
 
+def set_row_cant_split(row):
+    trPr = row._tr.get_or_add_trPr()
+    if trPr.find(qn("w:cantSplit")) is None:
+        trPr.append(OxmlElement("w:cantSplit"))
+
+
+def set_row_header(row):
+    trPr = row._tr.get_or_add_trPr()
+    if trPr.find(qn("w:tblHeader")) is None:
+        trPr.append(OxmlElement("w:tblHeader"))
+
+
+def format_table_keep_together(table, has_header_row: bool = True):
+    """Prevent rows from splitting across pages and glue header/first row to preceding heading."""
+    for row in table.rows:
+        set_row_cant_split(row)
+    if has_header_row and len(table.rows) > 1:
+        set_row_header(table.rows[0])
+        for cell in table.rows[0].cells:
+            for p in cell.paragraphs:
+                p.paragraph_format.keep_with_next = True
+                p.paragraph_format.keep_together = True
+    elif len(table.rows) == 1:
+        for cell in table.rows[0].cells:
+            for p in cell.paragraphs:
+                p.paragraph_format.keep_together = True
+
+
 def add_section_heading(doc: Document, title: str, centered: bool = False, space_before: int = 12):
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER if centered else WD_ALIGN_PARAGRAPH.LEFT
     p.paragraph_format.space_before = Pt(space_before)
     p.paragraph_format.space_after = Pt(4)
     p.paragraph_format.keep_with_next = True
+    p.paragraph_format.keep_together = True
     run = p.add_run(title)
     run.bold = True
     run.underline = True
@@ -113,6 +142,7 @@ def add_subheading(doc: Document, title: str, underline: bool = True, bold: bool
     p.paragraph_format.space_before = Pt(space_before)
     p.paragraph_format.space_after = Pt(3)
     p.paragraph_format.keep_with_next = True
+    p.paragraph_format.keep_together = True
     run = p.add_run(title)
     run.bold = bold
     run.underline = underline
@@ -121,10 +151,20 @@ def add_subheading(doc: Document, title: str, underline: bool = True, bold: bool
     return p
 
 
-def add_body(doc: Document, text: str, space_after: int = 4, italic: bool = False, bold: bool = False):
+def add_body(
+    doc: Document,
+    text: str,
+    space_after: int = 4,
+    italic: bool = False,
+    bold: bool = False,
+    keep_with_next: bool = False,
+):
     p = doc.add_paragraph()
     p.paragraph_format.space_before = Pt(0)
     p.paragraph_format.space_after = Pt(space_after)
+    p.paragraph_format.keep_together = True
+    if keep_with_next:
+        p.paragraph_format.keep_with_next = True
     run = p.add_run(text)
     run.font.name = FONT_NAME
     run.font.size = Pt(11)
@@ -166,20 +206,25 @@ def render_pub_entry(doc: Document, counter: int, item: Any, include_rankings_an
     if not cit:
         return False
 
+    entry_paras = []
+
     p = doc.add_paragraph()
     p.paragraph_format.left_indent = Cm(0.75)
     p.paragraph_format.first_line_indent = Cm(-0.75)
     p.paragraph_format.space_before = Pt(2)
     p.paragraph_format.space_after = Pt(1)
+    p.paragraph_format.keep_together = True
     r = p.add_run(f"{counter}. {cit}")
     r.font.name = FONT_NAME
     r.font.size = Pt(11)
+    entry_paras.append(p)
 
     if parsed["url"]:
         p_url = doc.add_paragraph()
         p_url.paragraph_format.left_indent = Cm(0.75)
         p_url.paragraph_format.space_before = Pt(0)
         p_url.paragraph_format.space_after = Pt(1)
+        p_url.paragraph_format.keep_together = True
         r_lbl = p_url.add_run("Link: ")
         r_lbl.bold = True
         r_lbl.font.name = FONT_NAME
@@ -188,6 +233,7 @@ def render_pub_entry(doc: Document, counter: int, item: Any, include_rankings_an
         r_url.font.name = FONT_NAME
         r_url.font.size = Pt(9.5)
         r_url.font.color.rgb = RGBColor(0x05, 0x63, 0xC1)
+        entry_paras.append(p_url)
 
     if include_rankings_and_contribution:
         rank_parts = []
@@ -202,16 +248,19 @@ def render_pub_entry(doc: Document, counter: int, item: Any, include_rankings_an
             p_rk.paragraph_format.left_indent = Cm(0.75)
             p_rk.paragraph_format.space_before = Pt(0)
             p_rk.paragraph_format.space_after = Pt(1)
+            p_rk.paragraph_format.keep_together = True
             r_rk = p_rk.add_run("  |  ".join(rank_parts))
             r_rk.font.name = FONT_NAME
             r_rk.font.size = Pt(9.5)
             r_rk.font.color.rgb = RGBColor(0x1F, 0x4E, 0x79)
+            entry_paras.append(p_rk)
 
         if parsed["contribution"]:
             p_c = doc.add_paragraph()
             p_c.paragraph_format.left_indent = Cm(0.75)
             p_c.paragraph_format.space_before = Pt(0)
             p_c.paragraph_format.space_after = Pt(3)
+            p_c.paragraph_format.keep_together = True
             r_cl = p_c.add_run("My contribution: ")
             r_cl.bold = True
             r_cl.italic = True
@@ -220,6 +269,11 @@ def render_pub_entry(doc: Document, counter: int, item: Any, include_rankings_an
             r_ct = p_c.add_run(parsed["contribution"])
             r_ct.font.name = FONT_NAME
             r_ct.font.size = Pt(10)
+            entry_paras.append(p_c)
+
+    # Keep all lines of a single publication entry together on the same page
+    for ep in entry_paras[:-1]:
+        ep.paragraph_format.keep_with_next = True
 
     return True
 
@@ -339,6 +393,7 @@ def build_english_cv(data: dict[str, Any], output_path: Path, include_rankings_a
         tbl_pd.rows[idx].cells[1].width = Cm(11.8)
         fill_cell(tbl_pd.rows[idx].cells[0], label, bold=True)
         fill_cell(tbl_pd.rows[idx].cells[1], str(val or ""))
+    format_table_keep_together(tbl_pd, has_header_row=False)
 
     # --- EDUCATION ---
     add_section_heading(doc, "EDUCATION", space_before=12)
@@ -399,31 +454,39 @@ def build_english_cv(data: dict[str, Any], output_path: Path, include_rankings_a
             if p
         ]
         fill_cell(merged_pd, ", ".join(pd_parts))
+    format_table_keep_together(tbl_edu, has_header_row=True)
 
     # --- ACADEMIC AFFILIATIONS/APPOINTMENTS ---
-    add_section_heading(doc, "ACADEMIC AFFILIATIONS/APPOINTMENTS", space_before=12)
     appts = data.get("appointments", {}).get("academic_en", [])
-    tbl_app = doc.add_table(rows=1 + max(len(appts), 1), cols=3)
-    tbl_app.alignment = WD_TABLE_ALIGNMENT.CENTER
-    set_table_borders(tbl_app)
-    app_widths = (Cm(3.2), Cm(9.3), Cm(3.5))
-    for c_idx, h in enumerate(("Year", "Appointment", "(Work Percentage)")):
-        tbl_app.rows[0].cells[c_idx].width = app_widths[c_idx]
-        fill_cell(tbl_app.rows[0].cells[c_idx], h, bold=True)
-    for idx, app in enumerate(appts, start=1):
-        vals = (app.get("year", ""), app.get("appointment", ""), app.get("work_percentage", ""))
-        for c_idx, val in enumerate(vals):
-            tbl_app.rows[idx].cells[c_idx].width = app_widths[c_idx]
-            fill_cell(tbl_app.rows[idx].cells[c_idx], str(val))
+    if appts:
+        add_section_heading(doc, "ACADEMIC AFFILIATIONS/APPOINTMENTS", space_before=12)
+        tbl_app = doc.add_table(rows=1 + len(appts), cols=3)
+        tbl_app.alignment = WD_TABLE_ALIGNMENT.CENTER
+        set_table_borders(tbl_app)
+        app_widths = (Cm(3.2), Cm(9.3), Cm(3.5))
+        for c_idx, h in enumerate(("Year", "Appointment", "Work Percentage")):
+            tbl_app.rows[0].cells[c_idx].width = app_widths[c_idx]
+            fill_cell(tbl_app.rows[0].cells[c_idx], h, bold=True)
+        for idx, app in enumerate(appts, start=1):
+            vals = (app.get("year", ""), app.get("appointment", ""), app.get("work_percentage", ""))
+            for c_idx, val in enumerate(vals):
+                tbl_app.rows[idx].cells[c_idx].width = app_widths[c_idx]
+                fill_cell(tbl_app.rows[idx].cells[c_idx], str(val))
+        format_table_keep_together(tbl_app, has_header_row=True)
 
     # --- SUPERVISION OF GRADUATE STUDENTS ---
-    add_section_heading(doc, "SUPERVISION OF GRADUATE STUDENTS", space_before=12)
     sup = data.get("supervision", {})
+    ma_past = sup.get("ma_past", [])
+    ma_current = sup.get("ma_current", [])
+    phd_past = sup.get("phd_past", [])
+    phd_current = sup.get("phd_current", [])
 
     def render_student_group(group_title: str, past: list[dict], current: list[dict]):
+        if not past and not current:
+            return
         add_subheading(doc, group_title, underline=True, bold=True, space_before=6)
-        add_subheading(doc, "In the past:", underline=True, bold=False, space_before=3)
         if past:
+            add_subheading(doc, "Previous:", underline=True, bold=False, space_before=3)
             t = doc.add_table(rows=1 + len(past), cols=4)
             t.alignment = WD_TABLE_ALIGNMENT.CENTER
             set_table_borders(t)
@@ -441,11 +504,10 @@ def build_english_cv(data: dict[str, Any], output_path: Path, include_rankings_a
                 for ci, val in enumerate(vals):
                     t.rows[ri].cells[ci].width = ws[ci]
                     fill_cell(t.rows[ri].cells[ci], val, size=10)
-        else:
-            add_body(doc, "None.", italic=True)
+            format_table_keep_together(t, has_header_row=True)
 
-        add_subheading(doc, "Being supervised today:", underline=True, bold=False, space_before=4)
         if current:
+            add_subheading(doc, "Current:", underline=True, bold=False, space_before=4)
             t = doc.add_table(rows=1 + len(current), cols=3)
             t.alignment = WD_TABLE_ALIGNMENT.CENTER
             set_table_borders(t)
@@ -462,23 +524,21 @@ def build_english_cv(data: dict[str, Any], output_path: Path, include_rankings_a
                 for ci, val in enumerate(vals):
                     t.rows[ri].cells[ci].width = ws[ci]
                     fill_cell(t.rows[ri].cells[ci], val, size=10)
-        else:
-            add_body(doc, "None.", italic=True)
+            format_table_keep_together(t, has_header_row=True)
 
-    render_student_group("M.A. Students:", sup.get("ma_past", []), sup.get("ma_current", []))
-    render_student_group("Ph.D. Students:", sup.get("phd_past", []), sup.get("phd_current", []))
+    if any((ma_past, ma_current, phd_past, phd_current)):
+        add_section_heading(doc, "SUPERVISION OF GRADUATE STUDENTS", space_before=12)
+        render_student_group("M.A. Students:", ma_past, ma_current)
+        render_student_group("Ph.D. Students:", phd_past, phd_current)
 
     # --- AWARDS / HONORS ---
-    add_section_heading(doc, "AWARDS / HONORS", space_before=12)
     awards = data.get("awards_honors", {}).get("en", [])
     if awards:
+        add_section_heading(doc, "AWARDS / HONORS", space_before=12)
         for aw in awards:
             add_body(doc, f"•  {aw}", space_after=2)
-    else:
-        add_body(doc, "None.", italic=True)
 
     # --- GRANTS (competitive only, NO unfunded grants in English CV) ---
-    add_section_heading(doc, "GRANTS", space_before=12)
     grants_data = data.get("grants", {})
     grants_until = grants_data.get("until_last_promotion", [])
     grants_since = grants_data.get("since_last_promotion", [])
@@ -509,60 +569,72 @@ def build_english_cv(data: dict[str, Any], output_path: Path, include_rankings_a
             for c_idx, val in enumerate(vals):
                 tbl_gr.rows[idx].cells[c_idx].width = gr_widths[c_idx]
                 fill_cell(tbl_gr.rows[idx].cells[c_idx], val, size=10)
+        format_table_keep_together(tbl_gr, has_header_row=True)
 
-    if split_by_promotion and (grants_until or grants_since):
-        if grants_until:
-            add_subheading(doc, "I. Until Last Promotion", underline=True, bold=True, space_before=4)
-            render_grants_table(grants_until)
-        if grants_since:
-            add_subheading(doc, "II. Since Last Promotion", underline=True, bold=True, space_before=6)
-            render_grants_table(grants_since)
-    else:
-        combined_grants = grants_until + grants_since + grants_legacy
-        render_grants_table(combined_grants)
+    if any((grants_until, grants_since, grants_legacy)):
+        add_section_heading(doc, "GRANTS", space_before=12)
+        if split_by_promotion and (grants_until or grants_since):
+            if grants_until:
+                add_subheading(doc, "I. Until Last Promotion", underline=True, bold=True, space_before=4)
+                render_grants_table(grants_until)
+            if grants_since:
+                add_subheading(doc, "II. Since Last Promotion", underline=True, bold=True, space_before=6)
+                render_grants_table(grants_since)
+        else:
+            combined_grants = grants_until + grants_since + grants_legacy
+            render_grants_table(combined_grants)
 
     # --- COURSES TAUGHT / TEACHING EXPERIENCE ---
-    add_section_heading(doc, "COURSES TAUGHT / TEACHING EXPERIENCE", space_before=12)
     courses = data.get("courses_taught_en", {})
-    add_subheading(doc, "Undergraduate:", underline=True, bold=False, space_before=4)
-    add_body(doc, "B.A.", bold=True, space_after=2)
-    for c in courses.get("ba", []):
-        add_body(doc, f"•  {c}", space_after=2)
+    ba_courses = courses.get("ba", [])
+    ma_courses = courses.get("ma", [])
+    phd_courses = courses.get("phd", [])
+    if any((ba_courses, ma_courses, phd_courses)):
+        add_section_heading(doc, "COURSES TAUGHT / TEACHING EXPERIENCE", space_before=12)
+        if ba_courses:
+            add_subheading(doc, "Undergraduate:", underline=True, bold=False, space_before=4)
+            add_body(doc, "B.A.", bold=True, space_after=2, keep_with_next=True)
+            for c in ba_courses:
+                add_body(doc, f"•  {c}", space_after=2)
 
-    add_subheading(doc, "Graduate:", underline=True, bold=False, space_before=6)
-    if courses.get("ma"):
-        add_body(doc, "M.A.", bold=True, space_after=2)
-        for c in courses.get("ma", []):
-            add_body(doc, f"•  {c}", space_after=2)
-    if courses.get("phd"):
-        add_body(doc, "Ph.D.", bold=True, space_after=2)
-        for c in courses.get("phd", []):
-            add_body(doc, f"•  {c}", space_after=2)
+        if ma_courses or phd_courses:
+            add_subheading(doc, "Graduate:", underline=True, bold=False, space_before=6)
+            if ma_courses:
+                add_body(doc, "M.A.", bold=True, space_after=2, keep_with_next=True)
+                for c in ma_courses:
+                    add_body(doc, f"•  {c}", space_after=2)
+            if phd_courses:
+                add_body(doc, "Ph.D.", bold=True, space_after=2, keep_with_next=True)
+                for c in phd_courses:
+                    add_body(doc, f"•  {c}", space_after=2)
 
     # --- MAIN RESEARCH INTERESTS ---
-    add_section_heading(doc, "MAIN RESEARCH INTERESTS", space_before=12)
-    for idx, interest in enumerate(data.get("research_interests", {}).get("en", []), start=1):
-        add_body(doc, f"{idx}.  {interest}", space_after=2)
+    research_interests = data.get("research_interests", {}).get("en", [])
+    if research_interests:
+        add_section_heading(doc, "MAIN RESEARCH INTERESTS", space_before=12)
+        for idx, interest in enumerate(research_interests, start=1):
+            add_body(doc, f"{idx}.  {interest}", space_after=2)
 
     # --- ORGANIZED SCIENTIFIC CONFERENCES ---
-    add_section_heading(doc, "ORGANIZED SCIENTIFIC CONFERENCES", space_before=12)
     org_confs = data.get("organized_conferences", {}).get("en", [])
     if org_confs:
+        add_section_heading(doc, "ORGANIZED SCIENTIFIC CONFERENCES", space_before=12)
         for oc in org_confs:
             add_body(doc, f"•  {oc}", space_after=2)
-    else:
-        add_body(doc, "None.", italic=True)
 
     # --- PROFESSIONAL FUNCTIONS ---
-    add_section_heading(doc, "PROFESSIONAL FUNCTIONS:", space_before=12)
-    add_body(doc, "(Memberships / Editorial Activities / Keynote in Conference)", italic=True, space_after=4)
-    for pf in data.get("professional_functions", {}).get("en", []):
-        add_body(doc, f"•  {pf}", space_after=2)
+    prof_funcs = data.get("professional_functions", {}).get("en", [])
+    if prof_funcs:
+        add_section_heading(doc, "PROFESSIONAL FUNCTIONS", space_before=12)
+        for pf in prof_funcs:
+            add_body(doc, f"•  {pf}", space_after=2)
 
     # --- ADDITIONAL INFORMATION ---
-    add_section_heading(doc, "ADDITIONAL INFORMATION", space_before=12)
-    for info in data.get("additional_information", {}).get("en", []):
-        add_body(doc, f"•  {info}", space_after=2)
+    add_info = data.get("additional_information", {}).get("en", [])
+    if add_info:
+        add_section_heading(doc, "ADDITIONAL INFORMATION", space_before=12)
+        for info in add_info:
+            add_body(doc, f"•  {info}", space_after=2)
 
     # --- LIST OF PUBLICATIONS (New Page) ---
     doc.add_page_break()
@@ -575,23 +647,37 @@ def build_english_cv(data: dict[str, Any], output_path: Path, include_rankings_a
     until = pubs.get("until_last_promotion", {})
     since = pubs.get("since_last_promotion", {})
 
-    if split_by_promotion:
-        add_section_heading(doc, "I. UNTIL LAST PROMOTION (REFEREED PUBLICATIONS)", space_before=8)
-        add_pub_category(doc, "BOOKS (as author)", until.get("books_author", []), include_rankings_and_contribution=include_rankings_and_contribution)
-        add_pub_category(doc, "BOOKS (as editor)", until.get("books_editor", []), include_rankings_and_contribution=include_rankings_and_contribution)
-        add_pub_category(doc, "CHAPTERS IN BOOKS", until.get("chapters", []), include_rankings_and_contribution=include_rankings_and_contribution)
-        add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (More than 10 pages)", until.get("book_reviews_long", []), include_rankings_and_contribution=include_rankings_and_contribution)
-        add_pub_category(doc, "ARTICLES IN REFEREED JOURNALS", until.get("articles", []), include_rankings_and_contribution=include_rankings_and_contribution)
-        add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (Less than 10 pages)", until.get("book_reviews_short", []), include_rankings_and_contribution=include_rankings_and_contribution)
+    until_keys = ("books_author", "books_editor", "chapters", "book_reviews_long", "articles", "book_reviews_short")
+    since_keys = (
+        "books_author", "books_author_accepted",
+        "books_editor", "books_editor_accepted",
+        "chapters", "chapters_accepted",
+        "book_reviews_long",
+        "articles", "articles_accepted",
+        "book_reviews_short",
+    )
+    has_until = any(until.get(k) for k in until_keys)
+    has_since = any(since.get(k) for k in since_keys)
 
-        add_section_heading(doc, "II. SINCE LAST PROMOTION", space_before=12)
-        add_pub_category(doc, "BOOKS (as author)", since.get("books_author", []), since.get("books_author_accepted", []), starred=True, include_rankings_and_contribution=include_rankings_and_contribution)
-        add_pub_category(doc, "BOOKS (as editor)", since.get("books_editor", []), since.get("books_editor_accepted", []), starred=True, include_rankings_and_contribution=include_rankings_and_contribution)
-        add_pub_category(doc, "CHAPTERS IN BOOKS", since.get("chapters", []), since.get("chapters_accepted", []), starred=True, include_rankings_and_contribution=include_rankings_and_contribution)
-        add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (More than 10 pages)", since.get("book_reviews_long", []), include_rankings_and_contribution=include_rankings_and_contribution)
-        add_pub_category(doc, "ARTICLES IN REFEREED JOURNALS", since.get("articles", []), since.get("articles_accepted", []), starred=True, include_rankings_and_contribution=include_rankings_and_contribution)
-        add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (Less than 10 pages)", since.get("book_reviews_short", []), include_rankings_and_contribution=include_rankings_and_contribution)
-    else:
+    if split_by_promotion:
+        if has_until:
+            add_section_heading(doc, "I. UNTIL LAST PROMOTION (REFEREED PUBLICATIONS)", space_before=8)
+            add_pub_category(doc, "BOOKS (as author)", until.get("books_author", []), include_rankings_and_contribution=include_rankings_and_contribution)
+            add_pub_category(doc, "BOOKS (as editor)", until.get("books_editor", []), include_rankings_and_contribution=include_rankings_and_contribution)
+            add_pub_category(doc, "CHAPTERS IN BOOKS", until.get("chapters", []), include_rankings_and_contribution=include_rankings_and_contribution)
+            add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (More than 10 pages)", until.get("book_reviews_long", []), include_rankings_and_contribution=include_rankings_and_contribution)
+            add_pub_category(doc, "ARTICLES IN REFEREED JOURNALS", until.get("articles", []), include_rankings_and_contribution=include_rankings_and_contribution)
+            add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (Less than 10 pages)", until.get("book_reviews_short", []), include_rankings_and_contribution=include_rankings_and_contribution)
+
+        if has_since:
+            add_section_heading(doc, "II. SINCE LAST PROMOTION", space_before=12)
+            add_pub_category(doc, "BOOKS (as author)", since.get("books_author", []), since.get("books_author_accepted", []), starred=True, include_rankings_and_contribution=include_rankings_and_contribution)
+            add_pub_category(doc, "BOOKS (as editor)", since.get("books_editor", []), since.get("books_editor_accepted", []), starred=True, include_rankings_and_contribution=include_rankings_and_contribution)
+            add_pub_category(doc, "CHAPTERS IN BOOKS", since.get("chapters", []), since.get("chapters_accepted", []), starred=True, include_rankings_and_contribution=include_rankings_and_contribution)
+            add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (More than 10 pages)", since.get("book_reviews_long", []), include_rankings_and_contribution=include_rankings_and_contribution)
+            add_pub_category(doc, "ARTICLES IN REFEREED JOURNALS", since.get("articles", []), since.get("articles_accepted", []), starred=True, include_rankings_and_contribution=include_rankings_and_contribution)
+            add_pub_category(doc, "BOOK REVIEWS IN REFEREED JOURNALS (Less than 10 pages)", since.get("book_reviews_short", []), include_rankings_and_contribution=include_rankings_and_contribution)
+    elif has_until or has_since:
         add_section_heading(doc, "I. REFEREED PUBLICATIONS", space_before=8)
         add_pub_category(doc, "BOOKS (as author)", until.get("books_author", []) + since.get("books_author", []), since.get("books_author_accepted", []), starred=True, include_rankings_and_contribution=include_rankings_and_contribution)
         add_pub_category(doc, "BOOKS (as editor)", until.get("books_editor", []) + since.get("books_editor", []), since.get("books_editor_accepted", []), starred=True, include_rankings_and_contribution=include_rankings_and_contribution)
@@ -619,17 +705,19 @@ def build_english_cv(data: dict[str, Any], output_path: Path, include_rankings_a
         add_pub_category(doc, "III. PAPERS PRESENTED AT SCIENTIFIC CONFERENCES", confs_until + confs_since + confs_legacy, include_rankings_and_contribution=False)
 
     # --- ACADEMIC PROFILE (New Page) ---
-    doc.add_page_break()
-    add_section_heading(doc, "ACADEMIC PROFILE", centered=True, space_before=0)
     profile = data.get("academic_profile_en", {})
-    for para in profile.get("paragraphs", []):
-        p = add_body(doc, para, space_after=6)
-        p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    profile_paras = profile.get("paragraphs", [])
     future = profile.get("future_plans_paragraph", "").strip()
-    if future:
-        p = add_body(doc, future, space_after=6)
-        p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-        p.paragraph_format.space_before = Pt(6)
+    if profile_paras or future:
+        doc.add_page_break()
+        add_section_heading(doc, "ACADEMIC PROFILE", centered=True, space_before=0)
+        for para in profile_paras:
+            p = add_body(doc, para, space_after=6)
+            p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        if future:
+            p = add_body(doc, future, space_after=6)
+            p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+            p.paragraph_format.space_before = Pt(6)
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(output_path))

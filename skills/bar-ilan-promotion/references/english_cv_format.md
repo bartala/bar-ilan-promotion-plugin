@@ -12,7 +12,8 @@ This reference documents the exact layout, section order, table schemas, and for
 - **Page 1 Title Block Date**: Include the **full date** (day, month, and year, e.g., `December 20, 2026`) matching submission to the Faculty.
 - **Footer**: Centered page number starting on page 2 (suppress on page 1).
 - **English-only rule**: Never leave Hebrew instructions, comments, or placeholders anywhere in the English CV (it is sent to non-Hebrew-speaking referees).
-- **No placeholders rule**: Never insert `[To be filled]`, `[TBD]`, or instructional text inside the generated document. Leave missing fields blank (after asking the user).
+- **No placeholders or template instructions rule**: Never insert `[To be filled]`, `[TBD]`, or parenthetical template instructions (such as `(Memberships / Editorial Activities / Keynote in Conference)`) inside the generated document. Leave missing fields blank (after asking the user), and **omit any optional section or sub-section that has no entries** (e.g., omit `SUPERVISION OF GRADUATE STUDENTS` completely if there are no supervised students).
+- **Keep headings with content**: Every section heading, subheading, degree label (`B.A.`, `M.A.`, `Ph.D.`), and table header row must stay on the same page as its content (`keep_with_next`, `keep_together`, `cantSplit`, `tblHeader`).
 
 ## Page 1 — Title Block
 
@@ -45,18 +46,18 @@ Underlined bold heading. Three-column bordered table (`Year` | `Degree` | `Insti
 - **Post-Doctoral:** (merged columns 2–3) — Institution, Department, and Host/Supervisor. **IMPORTANT: Delete this row entirely if the candidate has no post-doctoral training.**
 
 ### 3. ACADEMIC AFFILIATIONS/APPOINTMENTS
-Underlined bold heading. Three-column bordered table (`Year` | `Appointment` | `(Work Percentage)`):
+Underlined bold heading. Three-column bordered table (`Year` | `Appointment` | `Work Percentage`):
 - Chronological order (oldest first, current position last as `YYYY-to Date`).
 - Example entries: `Assistant, Department of ...`, `Instructor`, `Lecturer`, `Visiting Scholar, University ...`, `Senior Lecturer - Tenure`.
 
 ### 4. SUPERVISION OF GRADUATE STUDENTS
-Underlined bold heading. **Rule: Approved thesis/dissertation proposals only (הצעות מאושרות בלבד).**
+Underlined bold heading. **Omit this entire section if the candidate has no supervised graduate students; also omit any empty degree group or empty `Previous:` / `Current:` sub-section.** Rule: Approved thesis/dissertation proposals only (הצעות מאושרות בלבד).
 - **M.A. Students:**
-  - *In the past:* Student name, thesis topic, completion year (table or numbered list; include co-supervisor if any).
-  - *Being supervised today:* Student name, thesis topic (and co-supervisor if any).
+  - *Previous:* Student name, thesis topic, completion year (table or numbered list; include co-supervisor if any).
+  - *Current:* Student name, thesis topic (and co-supervisor if any).
 - **Ph.D. Students:**
-  - *In the past:* Student name, dissertation topic, completion year (if co-supervised, explicitly state co-supervisor's name).
-  - *Being supervised today:* Student name, dissertation topic (and co-supervisor if any).
+  - *Previous:* Student name, dissertation topic, completion year (if co-supervised, explicitly state co-supervisor's name).
+  - *Current:* Student name, dissertation topic (and co-supervisor if any).
 
 ### 5. AWARDS / HONORS
 Underlined bold heading.
@@ -84,7 +85,7 @@ Underlined bold heading. Numbered list (`1.`, `2.`, `3.`, `4.`, ...).
 Underlined bold heading (`Organized scientific conference` / `ORGANIZED SCIENTIFIC CONFERENCES`). List of conferences/workshops organized by the candidate with year and role.
 
 ### 10. PROFESSIONAL FUNCTIONS
-Underlined bold heading (`PROFESSIONAL FUNCTIONS:`).
+Underlined bold heading (`PROFESSIONAL FUNCTIONS`). Do **not** print parenthetical template instructions under the heading.
 - Memberships in professional associations, editorial board / associate editor activities, keynote/invited lectures at conferences.
 
 ### 11. ADDITIONAL INFORMATION
