@@ -49,17 +49,17 @@ Standard academic CVs almost always omit specific administrative fields required
   - Procedure type: `מינוי חדש` / `העלאה בדרגה + קביעות` / `העלאה בדרגה` / `ועדה למתן קביעות בלבד`
   - Academic track: Regular research track (`מסלול רגיל`) vs. Parallel teaching track (`מסלול מקביל / מורים` — triggers Appendices A & B)
   - Faculty & Department (Hebrew & English), Proposed Rank, Work Percentage (`% משרה`), Academic Year (`שנת לימודים`)
-  - Current tenure status (`קביעות: יש/אין`, and since when) and **date/year of last promotion** (required for splitting publications into *Until Last Promotion* vs. *Since Last Promotion*)
+  - Current tenure status (`קביעות: יש/אין`, and exact start date on the **1st of the month**, typically `01/10/YYYY` or `01/04/YYYY`) and **date/year of last promotion** (required for splitting publications into *Until Last Promotion* vs. *Since Last Promotion*)
 - **Personal Details**:
   - Hebrew full name, Israeli ID number (`ת"ז`), Place & Date of birth, Aliyah date (if applicable), Marital status, Phone, Address, Google Scholar URL
   - Family relationship declaration (`קרבה משפחתית לעובד/מתנדב/חבר עמותת האוניברסיטה`: yes/no; if yes, relative's name, relationship, unit, and employment type for `נספח ג'`)
 - **Appointments & Supervision Details**:
-  - Work percentage for each appointment and exact dates of previous BIU ranks
+  - Work percentage for each appointment and exact dates of previous BIU ranks — always formatted as **1st of the month (`DD/MM/YYYY`)**, typically `01/10/YYYY` or `01/04/YYYY`
   - Graduate students (**approved proposals only / הצעות מאושרות בלבד**): separate *completed* vs. *currently supervised*, thesis topic, completion/expected year, and co-supervisor name (if any)
   - Publications derived from supervised theses **without** the candidate as co-author (Section 9ג), and prestigious awards/postdoc fellowships won by advisees (Section 9ד)
 - **Grants**:
   - **Split into `Until Last Promotion` (`עד הדרגה האחרונה`) and `Since Last Promotion` (`מהדרגה האחרונה`)** for promotion procedures.
-  - Competitive grants: explicitly confirm **PI & co-PIs** (or solo), total amount, and candidate's share **in percentage (`%`)** labeled **`החלק שלי` / `My share`** (NOT a monetary split).
+  - Competitive grants: explicitly confirm **PI & co-PIs** (or solo), total amount, and candidate's share **in percentage (`%`)** labeled **`האחוז היחסי של המועמד בסכום הזכייה`** (Hebrew Proposal Form) / **`My share`** (English CV) — **NOT** a monetary split.
   - **Unfunded grant applications** (`הצעות שהוגשו אך לא זכו במימון`): include ONLY in the **Hebrew Proposal Form** (NOT in the English CV).
 - **Publications Verification, Missing Links & Journal Rankings** (see [journal_rankings_guide.md](./references/journal_rankings_guide.md)):
   - **Mandatory separation (for promotion)**: Split ALL refereed categories (**books, edited books, chapters in books, articles, book reviews**), **grants**, and **conferences** into *Until Last Promotion* vs. *Since Last Promotion*.

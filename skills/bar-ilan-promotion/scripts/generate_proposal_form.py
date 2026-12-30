@@ -514,7 +514,7 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
         amt = str(g.get("amount", "")).strip()
         pi_info = str(g.get("pi_and_partners", "") or g.get("role", "")).strip()
         share = str(g.get("my_share_percent", "")).strip()
-        parts = [p for p in (f"{fund} ({yr})" if yr else fund, amt, pi_info, f"החלק שלי: {share}" if share else "") if p]
+        parts = [p for p in (f"{fund} ({yr})" if yr else fund, amt, pi_info, f"האחוז היחסי של המועמד בסכום הזכייה: {share}" if share else "") if p]
         return " | ".join(parts)
 
     add_rtl_p(doc, "א. הצעות שזכו במענק:", bold=True)
@@ -767,11 +767,11 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
     tbl_s3.alignment = WD_TABLE_ALIGNMENT.CENTER
     set_rtl_table(tbl_s3)
     set_table_borders(tbl_s3)
-    ws3 = (Cm(2.7), Cm(4.9), Cm(2.4), Cm(3.9), Cm(2.7))
+    ws3 = (Cm(2.6), Cm(4.5), Cm(2.3), Cm(3.7), Cm(3.5))
 
     m0 = tbl_s3.rows[0].cells[0].merge(tbl_s3.rows[0].cells[4])
     fill_rtl_cell(m0, "זכיות", bold=True, shade="EDEDED")
-    for ci, h in enumerate(("סכום", "שם הקרן", "תאריך", "PI / שותפים", "החלק שלי (%)")):
+    for ci, h in enumerate(("סכום", "שם הקרן", "תאריך", "PI / שותפים", "האחוז היחסי של המועמד בסכום הזכייה")):
         tbl_s3.rows[1].cells[ci].width = ws3[ci]
         fill_rtl_cell(tbl_s3.rows[1].cells[ci], h, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, shade="F7F7F7")
 

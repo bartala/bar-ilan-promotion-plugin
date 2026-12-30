@@ -31,14 +31,14 @@ This reference documents the exact structure, fields, rules, and appendices of t
    - **Rule**: Do **not** print the instruction sentence inside the form. If positive (`יש`), attach **Appendix C (`נספח ג'`)** signed. If negative (`אין`), no Appendix C is needed.
 3. **פרטי המינוי/הקידום המוצע**:
    - הדרגה המוצעת | היקף המשרה | שנת הלימודים
-   - קביעות: `☐ אין` | `☐ יש. אם כן, ממתי: ___`
+   - קביעות: `☐ אין` | `☐ יש. אם כן, ממתי: ___` (always include **1st of the month**, e.g. `01/10/YYYY` or `01/04/YYYY`).
 4. **השכלה** (Table: `השכלה` | `שם האוניברסיטה` | `מחלקה` | `שנת קבלת התואר`):
    - תואר ראשון, תואר שני, תואר שלישי, פוסטדוקטורט.
 5. **עבודות מחקר ומנחים**:
    - נושא עבודת המסטר + שם המנחה
    - נושא עבודת הדוקטורט + שם המנחה
    - נושא המחקר בפוסטדוקטורט + שם המנחה/המארח
-6. **דרגות קודמות באוניברסיטת בר אילן** (Table: `דרגה` | `אחוז משרה` | `תאריך קבלת הדרגה`).
+6. **דרגות קודמות באוניברסיטת בר אילן** (Table: `דרגה` | `אחוז משרה` | `תאריך קבלת הדרגה` — **always include day + month + year with the 1st of the month**, typically `01/10/YYYY` or `01/04/YYYY`).
 7. **מקום עבודה נוכחי באקדמיה** (לציין דרגה, היקף משרה, מס' שעות עבודה).
 8. **מקומות עבודה נוספים בהווה ובעבר**.
 9. **הדרכת סטודנטים לתארים מתקדמים**:
@@ -54,7 +54,7 @@ This reference documents the exact structure, fields, rules, and appendices of t
 10. **מלגות ופרסים** (שמות המלגות/פרסים ושנות הזכייה).
 11. **מענקי מחקר**:
     - **Separate into `עד הדרגה האחרונה` and `מהדרגה האחרונה`** (for promotion procedures).
-    - **א. הצעות שזכו במענק**: For each grant include foundation name, year, total amount, **PI & partners** (or solo), and candidate's share **in percentage (`%`)** labeled **`החלק שלי`** (e.g., `החלק שלי: 50%` — **NOT** monetary split).
+    - **א. הצעות שזכו במענק**: For each grant include foundation name, year, total amount, **PI & partners** (or solo), and candidate's share **in percentage (`%`)** labeled **`האחוז היחסי של המועמד בסכום הזכייה`** (e.g., `האחוז היחסי של המועמד בסכום הזכייה: 50%` — **NOT** monetary split).
     - **ב. הצעות שהוגשו אך לא זכו במימון**: Included in the **Hebrew Proposal Form only** (not in the English CV).
 12. **ארגון כנסים מדעיים**.
 13. **ניסיון מקצועי אחר (תפקידים ציבוריים)**.
@@ -82,7 +82,7 @@ This reference documents the exact structure, fields, rules, and appendices of t
 19. **טופס ריכוז ההישגים האקדמיים** (New Page — Quantitative Summary Tables):
     - **א. פרסומים** (`קטגוריה` | `תת-קטגוריה` | `פרסומים מהדרגה הקודמת` | `סה"כ פרסומים בכל הדרגות`)
     - **ב. הרצאות בכנסים וימי עיון**: Separate **`עד הדרגה האחרונה`** and **`מהדרגה האחרונה`** (plus `סה"כ`).
-    - **ג. מענקי מחקר**: Separate **`עד הדרגה האחרונה`** and **`מהדרגה האחרונה`** for **`זכיות`** (with columns: `סכום` | `שם הקרן` | `תאריך` | `PI / שותפים` | **`החלק שלי (%)`**), plus **`הגשות ללא זכיה`**.
+    - **ג. מענקי מחקר**: Separate **`עד הדרגה האחרונה`** and **`מהדרגה האחרונה`** for **`זכיות`** (with columns: `סכום` | `שם הקרן` | `תאריך` | `PI / שותפים` | **`האחוז היחסי של המועמד בסכום הזכייה`**), plus **`הגשות ללא זכיה`**.
     - **ד. הנחיה של סטודנטים לתארים מתקדמים**: `סה"כ` (`מ.א.` | `דוקט'`) | `בכתיבה` (`מ.א.` | `דוקט'`) | `סיימו` (`מ.א.` | `דוקט'`).
     - **ה. משובי הוראה**: `גודל כיתה ממוצע` | `ממוצע משובי הוראה` (leave blank for Department Chair).
 
