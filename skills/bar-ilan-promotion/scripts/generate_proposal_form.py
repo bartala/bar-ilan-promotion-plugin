@@ -559,7 +559,7 @@ def build_proposal_form(data: dict[str, Any], output_path: Path):
     # Department Chair Signature anchored at the bottom of the Section 16 page
     add_rtl_p(
         doc,
-        "תאריך: _______________          חתימת ראש המחלקה: _______________________          (שם ברור)",
+        "תאריך: _______________      חתימת ראש המחלקה: ____________________ (שם ברור)",
         bold=True,
         space_before=16,
         space_after=4,

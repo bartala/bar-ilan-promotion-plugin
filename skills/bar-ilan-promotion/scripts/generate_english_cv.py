@@ -350,13 +350,17 @@ def build_english_cv(data: dict[str, Any], output_path: Path, include_rankings_a
     r1.font.name = FONT_NAME
     r1.font.size = Pt(12)
     p_univ.add_run("\t")
-    faculty_en = meta.get("faculty_en", "SOCIAL SCIENCES").upper()
+    faculty_en = meta.get("faculty_en", "SOCIAL SCIENCES").strip().upper()
+    if faculty_en.startswith("FACULTY OF "):
+        faculty_en = faculty_en[len("FACULTY OF "):].strip()
     r2 = p_univ.add_run(f"FACULTY OF {faculty_en}")
     r2.bold = True
     r2.font.name = FONT_NAME
     r2.font.size = Pt(12)
 
-    dept_en = meta.get("department_en", "")
+    dept_en = meta.get("department_en", "").strip()
+    if dept_en.lower().startswith("department of "):
+        dept_en = dept_en[len("department of "):].strip()
     title_lines = [
         f"DEPARTMENT OF – {dept_en}",
         "CURRICULUM VITAE",
